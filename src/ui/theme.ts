@@ -56,7 +56,7 @@ const TOKENS = new RegExp(
     String.raw`(?<file>(?<![\w/:])(?:[\w@()[\].-]+\/)*[\w@()[\].-]+\.(?:tsx?|jsx?|mjs|cjs|py|rb|php|go|java|kt|cs|json|har)(?::\d+)?(?![\w/]))`,
     String.raw`(?<id>\b[0-9a-f]{12}\b)`,
     String.raw`(?<flag>(?<=[\s(])--[a-z]+\b)`,
-    String.raw`(?<cmd>(?<=^|[\s(,])\/(?:help|scan|audit|authz|routes|siblings|trace|taint|findings?|advisories|export|har|csp|chains|openapi|graphql|programs?|replay|theme|cost)\b(?![/.]))`
+    String.raw`(?<cmd>(?<=^|[\s(,])\/(?:help|scan|audit|details|authz|routes|siblings|trace|taint|findings?|advisories|export|har|csp|chains|openapi|graphql|programs?|replay|theme|cost)\b(?![/.]))`
   ].join('|'),
   'g'
 );
@@ -88,7 +88,9 @@ export class Theme {
     if (/^(❌|✖)/u.test(t)) return this.paint('bad', l);
     if (/^(⚠|ℹ)/u.test(t)) return this.paint('warn', l);
     if (/^(✔|✅)/u.test(t)) return this.paint('ok', l);
-    if (/^(note:|…)/u.test(t)) return this.paint('dim', l);
+    if (/^●/u.test(t)) return l.replace('●', this.paint('bad', '●')).replace(/(\d+ possible gaps?)$/, (m) => this.paint('bad', m)).replace(/^(\S*\s*\S*●\S*\s+)(\S+)/u, (_, a, f) => a + this.paint('path', f));
+    if (/^○/u.test(t)) return this.paint('dim', l);
+    if (/^(note:|next:|…)/u.test(t)) return this.paint('dim', l);
     if (/^▸/u.test(t)) return this.paint('title', l);
     const row = l.match(/^(\s+\d+  )(reviewed|CHANGED|to do|by hand)(\s+)(.*)$/);
     if (row) return this.paint('title', row[1]!) + this.paint(STATES[row[2]!]!, row[2]!) + row[3]! + this.tokens(row[4]!);

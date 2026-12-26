@@ -53,6 +53,15 @@ export interface ReviewReport {
   complete: boolean;
 }
 
+export const STOPPED_BY_USER = 'stopped by you';
+
+export interface ReviewHooks {
+  onStart?: (file: string, index: number, total: number) => void;
+  onDone?: (report: FileReport) => void;
+  /** Checked before each file: true leaves the rest unreviewed (and says so). */
+  shouldStop?: () => boolean;
+}
+
 export interface FileReviewerOptions {
   rootDir?: string;
   maxFiles?: number;
@@ -192,6 +201,8 @@ export function chunkLines(lines: string[], maxChars: number, overlap: number): 
 
 /** Errors that are about THIS request (too big), not the provider being down. */
 export function isFileSpecificError(message: string): boolean {
+  // An empty reply or a timeout says nothing about the next file, unless the endpoint is also refusing requests.
+  if (/empty content|timeout after/i.test(message) && !/HTTP (?:4|5)\d\d|quota|daily limit|skipped \(unavailable\)/i.test(message)) return true;
   return /request too large|too large for model|request entity too large|\b413\b|context length|maximum context|reduce (?:your|the) (?:message|prompt)/i.test(message);
 }
 
@@ -726,22 +737,28 @@ export class FileReviewer {
   }
 
   /** Reviews exactly these files, in this order (/scan --audit picks them). `label` is for the report. */
-  async reviewFiles(label: string, files: string[], truncated = false): Promise<ReviewReport> {
+  async reviewFiles(label: string, files: string[], truncated = false, hooks: ReviewHooks = {}): Promise<ReviewReport> {
     const reports: FileReport[] = [];
 
     for (let i = 0; i < files.length; i++) {
+      if (hooks.shouldStop?.()) {
+        for (const rest of files.slice(i)) reports.push({ file: rest, verdict: 'SKIPPED', trusted: false, flows: [], note: STOPPED_BY_USER });
+        break;
+      }
+      hooks.onStart?.(files[i], i, files.length);
+      const finish = (r: FileReport) => { reports.push(r); hooks.onDone?.(r); };
       this.log(`📄 [${i + 1}/${files.length}] ${files[i]}`);
       try {
-        reports.push(await this.reviewFile(files[i]));
+        finish(await this.reviewFile(files[i]));
       } catch (err: any) {
         const message = String(err?.message ?? err);
         if (isFileSpecificError(message)) {
-          // This file's request was too big for the model; the next file may be fine.
-          reports.push({ file: files[i], verdict: 'ERROR', trusted: false, flows: [], note: message });
+          // Too big, too slow or an empty reply for this file; the next one may be fine.
+          finish({ file: files[i], verdict: 'ERROR', trusted: false, flows: [], note: message });
           continue;
         }
         // Provider gave up on every model — the rest would fail the same way.
-        reports.push({ file: files[i], verdict: 'ERROR', trusted: false, flows: [], note: err?.message });
+        finish({ file: files[i], verdict: 'ERROR', trusted: false, flows: [], note: err?.message });
         for (const rest of files.slice(i + 1)) {
           reports.push({ file: rest, verdict: 'SKIPPED', trusted: false, flows: [], note: 'stopped after provider error' });
         }

@@ -6,12 +6,13 @@ import { ToolManager } from './engine/ToolManager';
 import { ContextManager } from './engine/ContextManager';
 import { SkillManager } from './engine/SkillManager';
 import { AgentLoop, DEFAULT_SYSTEM_PROMPT } from './engine/AgentLoop';
+import type { ProviderStatus } from './engine/ChatCompletionsProvider';
 import { GeminiProvider, DEFAULT_MODELS } from './engine/GeminiProvider';
 import { describeEndpoint, OpenAICompatProvider, parseModels } from './engine/OpenAICompatProvider';
 import type { LLMProvider } from './engine/AgentLoop';
 import { PermissionManager, Approver } from './engine/PermissionManager';
 import { TokenTracker } from './engine/TokenTracker';
-import { FileReviewer, formatReport, ReviewReport, ROUTE_EXT } from './engine/FileReviewer';
+import { FileReport, FileReviewer, formatReport, ReviewReport, ROUTE_EXT, STOPPED_BY_USER } from './engine/FileReviewer';
 import { TaintGraphEngine } from './engine/TaintGraphEngine';
 import { LineQueue } from './engine/LineQueue';
 import { formatHar, mapHar, parseHarCommand, readHar } from './engine/HarMap';
@@ -24,13 +25,15 @@ import { formatSiblings, routeChecks, siblingCandidates, siblingGaps, siblingLea
 import { authzCandidates, authzLeads, AuthzResult, AuthzReviewer, codeAuthzLeads, codeOnlyAuthz, formatAuthz, formatCodeAuthz, noCandidatesMessage, parseAuthzCommand, reviewRoutes } from './engine/AuthzReviewer';
 import { formatReach, traceCallers } from './engine/CallerTrace';
 import { findSiblingGuards, sinkTopics } from './engine/SiblingGuards';
-import { clean, defaultFindingsDir, FindingsStore, FindingStatus, formatFinding, formatList, formatSaveSummary, STATUSES } from './engine/FindingsStore';
+import { clean, defaultFindingsDir, FindingsStore, FindingStatus, formatFinding, formatList, formatSaveSummary, SaveSummary, STATUSES } from './engine/FindingsStore';
 import { classifyHost, defaultProgramsDir, formatProgram, formatProgramList, parseProgramAdd, ProgramStore, tokenize } from './engine/Programs';
 import { FetchLike, formatPlan, formatResults, planReplay, redactHeaders, replayCandidates, replayLeads, runReplay } from './engine/ReplayEngine';
 import { formatGraphQL, formatOpenApi, parseGraphQL, parseOpenApi, readJsonSpec } from './engine/ApiSpec';
 import { formatCsp, readCspInput } from './engine/CspRecon';
 import { buildChainGraph, chainsToMermaid, formatChains } from './engine/ChainGraph';
-import { defaultStateDir, estimateRequests, formatScan, nextFiles, parseScanCommand, REVIEWED, SCAN_MAX_BYTES, scanProject, ScanStore } from './engine/ProjectScan';
+import { defaultStateDir, formatCoverage, formatScan, nextFiles, parseScanCommand, REVIEWED, SCAN_MAX_BYTES, scanProject, ScanStore } from './engine/ProjectScan';
+import { duration, Progress } from './ui/progress';
+import { fileLine, formatCompact, savedLine, shortError } from './ui/results';
 import { findCommand, formatCommandHelp, formatHelp, suggest } from './ui/help';
 import { colorSupported, isThemeName, loadTheme, saveTheme, stripControl, Theme, THEME_NAMES } from './ui/theme';
 import { SemgrepTool } from './tools/SemgrepTool';
@@ -46,6 +49,17 @@ const yellow = (s: string) => theme.paint('warn', s);
 /** Prints plain text from the engine: control characters removed, then coloured. */
 const say = (s = '') => console.log(theme.text(s));
 
+/** HUNTERKIT_VERBOSE=1 brings back every request, wait and chunk line. */
+const verbose = (process.env.HUNTERKIT_VERBOSE ?? '') !== '' && process.env.HUNTERKIT_VERBOSE !== '0';
+const progress = new Progress(theme);
+const note = (s: string) => progress.note(theme.text(s));
+/** Engine chatter: shown only in verbose mode, except what needs the user to act. */
+const engineLog = (m: string) => {
+  if (verbose) progress.note(dim(m));
+  else if (/^⛔/u.test(m.trim()) || /model not found/i.test(m)) note(`⚠ ${stripControl(m).replace(/^\s*\S+\s*/u, '')}`);
+};
+const onStatus = (s: ProviderStatus) => { if (s.kind === 'wait') progress.wait(s.ms, 'waiting for the rate limit'); else progress.wait(0, ''); };
+
 /** Files per save during /scan --audit. */
 const SCAN_BATCH = 5;
 
@@ -56,6 +70,7 @@ const costLines = (s: ReturnType<TokenTracker['getSummary']>) =>
 function makeApprover(lines: LineQueue): Approver {
   return async (toolName, args) => {
     const a: any = args ?? {};
+    progress.pause();
     console.log(yellow(`\n⚠️  Approval required: ${toolName}`));
     if (toolName === 'patch_file') {
       const content = String(a.content ?? '');
@@ -72,6 +87,7 @@ function makeApprover(lines: LineQueue): Approver {
     process.stdout.write(yellow('   Type "yes" to allow, anything else denies: '));
     // Only a line typed AFTER this question counts: a pasted/queued "yes" is not consent.
     const answer = ((await lines.nextFresh()) ?? '').trim();
+    progress.resume();
     return answer === 'yes';
   };
 }
@@ -109,7 +125,7 @@ async function runCLI() {
   } else {
     // Not an error: HunterKit is ready; only the model-backed commands are off.
     console.log(yellow(`ℹ Ready without a model — No model: ${noModel}.`));
-    console.log(dim('  Works now: /routes, /scan (ranking), /openapi, /graphql, /har, /csp, /chains, /programs, /replay, /siblings, /authz (code-only), /findings, /finding, /advisories, /export, /trace, /taint. Off until you load keys and restart: /audit, /scan --audit, full /authz and free-text prompts.'));
+    console.log(dim('  Works now: /routes, /siblings, /scan and everything in /help not marked [model].'));
   }
 
   const rl = readline.createInterface({ input, output });
@@ -140,25 +156,46 @@ async function runCLI() {
   const llmProvider: LLMProvider = noModel
     ? { generateCompletion: async () => { throw new Error(`no model configured — ${noModel}`); } }
     : useCompat
-      ? new OpenAICompatProvider({ models: envModels })
-      : new GeminiProvider({ models });
+      ? new OpenAICompatProvider({ models: envModels, log: engineLog, onStatus })
+      : new GeminiProvider({ models, log: engineLog, onStatus });
+  // A long /scan --audit waits for the strongest model instead of switching: a fallback's answer
+  // would not count as a review anyway.
+  const patient = { models: models.slice(0, 1), retriesPerModel: 8, rateLimitCooldownMs: 0, log: engineLog, onStatus };
+  const patientProvider: LLMProvider = noModel ? llmProvider : useCompat ? new OpenAICompatProvider(patient) : new GeminiProvider(patient);
   console.log(dim(noModel ? '' : `Models: ${models.join(' → ')} (first = primary)\n`));
+
+  /** The agent's own log, shortened: what it opens, and its answer. */
+  const agentLog = (m: string) => {
+    if (verbose) return progress.note(m);
+    const t = m.trim();
+    const tool = /^🤖 \[Tool Executing\]: (\S+) (.*)$/su.exec(t);
+    if (tool) {
+      const what = clean(tool[2]!.replace(/["{}]/g, '').replace(/^\w+:/, ''), 70);
+      progress.set(`${tool[1]!.replace(/_/g, ' ')} ${what}`);
+      return note(`  · ${tool[1]!.replace(/_/g, ' ')} ${what}`);
+    }
+    if (/^── Step/u.test(t)) return progress.set('Thinking');
+    note(t.replace(/^🎯 \[Final Response\] /u, '\n').replace(/^[↩↪]️?\s+.*$/su, ''));
+  };
 
   // Permissions are enforced inside ToolManager — not passed to AgentLoop, to avoid double prompts.
   const agent = new AgentLoop(toolManager, contextManager, llmProvider, {
     securityMode: true,
     systemPrompt: DEFAULT_SYSTEM_PROMPT,
-    onUsage
+    onUsage,
+    log: agentLog
   });
   // /audit shows imported helper definitions and double-checks every GAP (one extra request each).
   // HUNTERKIT_HELPERS=0 / HUNTERKIT_VERIFY_GAPS=0 turn them off (e.g. to save tokens).
-  const reviewer = new FileReviewer(llmProvider, {
+  const reviewOptions = {
     onUsage,
     helperContext: process.env.HUNTERKIT_HELPERS !== '0',
     verifyGaps: process.env.HUNTERKIT_VERIFY_GAPS !== '0',
     maxFileBytes: SCAN_MAX_BYTES,
-    log: (m) => console.log(dim(m))
-  });
+    log: engineLog
+  };
+  const reviewer = new FileReviewer(llmProvider, reviewOptions);
+  const patientReviewer = new FileReviewer(patientProvider, reviewOptions);
 
   // Leads from /audit are kept in HunterKit's own findings/ (git-ignored), never in the audited project.
   const findingsDir = defaultFindingsDir();
@@ -179,9 +216,11 @@ async function runCLI() {
   };
   const makeSiblings = (files: string[]) => (file: string, flowText: string) => findSiblingGuards(file, flowText, { files, read });
 
-  /** Prints an /audit or /scan --audit report and saves its leads with code-only context. True if all were saved. */
-  const showReview = async (report: ReviewReport): Promise<boolean> => {
-    say(formatReport(report));
+  /** Full reports of the last review, for /details. */
+  let lastReports: ReviewReport[] = [];
+
+  /** Saves a review's leads with code-only context. Returns the summary, or null if saving failed. */
+  const saveReview = async (report: ReviewReport) => {
     try {
       // Same root the reviewer resolved files against (its default rootDir is the cwd).
       const root = await fs.realpath(process.cwd());
@@ -191,16 +230,45 @@ async function runCLI() {
       const files = hasFlows && process.env.HUNTERKIT_TRACE !== '0' ? await projectFiles() : undefined;
       const annotate = files ? { trace: await makeTracer(files), siblings: makeSiblings(files), siblingsOnHolds: true } : {};
       const summary = await findings.saveReport(root, report, annotate);
-      say('\n' + formatSaveSummary(summary, findingsDir));
-      return summary.failed.length === 0;
+      if (summary.failed.length) note(savedLine(summary));
+      return summary;
     } catch (err: any) {
-      say(`❌ Findings NOT saved: ${err?.message ?? err}`);
-      return false;
+      note(`❌ Findings NOT saved: ${err?.message ?? err}`);
+      return null;
     }
+  };
+
+  /** Ctrl+C during a review: stop after the current file. A second one quits. */
+  let stopAsked = false;
+  const reviewHooks = (from: number, total: number) => ({
+    onStart: (file: string, i: number) => progress.set(`Reviewing ${file}  ${from + i + 1}/${total}`),
+    onDone: (r: FileReport) => note(`  ${fileLine(r)}`),
+    shouldStop: () => stopAsked
+  });
+  /** What a finished run prints: grouped gaps, what was saved, time and requests. */
+  const showResults = (reports: ReviewReport[], saved: (SaveSummary | null)[], before: number, took: number) => {
+    lastReports = reports;
+    const all: ReviewReport = { target: '', files: reports.flatMap((r) => r.files), truncated: false, complete: true };
+    say('\n' + formatCompact(all));
+    const ok = saved.filter((x): x is SaveSummary => x !== null);
+    const line = savedLine({ created: ok.flatMap((x) => x.created), updated: ok.flatMap((x) => x.updated), failed: [] });
+    if (line) say(line);
+    const s = tokenTracker.getSummary();
+    console.log(dim(`  ${duration(took)} · ${s.totalRequests - before} request(s)`));
   };
 
   const taintSkill = await skillManager.loadSkill('code-auditing', 'taint-analysis');
   contextManager.appendHistory('user', `[Skill loaded: taint-analysis]\n${taintSkill}`);
+
+  rl.on('SIGINT', () => {
+    if (progress.running && !stopAsked) {
+      stopAsked = true;
+      note('⚠ Stopping after the current file. Ctrl+C again quits now; files already saved are kept.');
+    } else if (progress.running) {
+      progress.stop();
+      process.exit(130);
+    } else rl.close();
+  });
 
   try {
     while (true) {
@@ -265,32 +333,49 @@ async function runCLI() {
           const { files, truncated } = await reviewer.listFiles(o.target, 30000, ROUTE_EXT);
           if (!files.length) throw new Error(`No source files under ${o.target}`);
           if (truncated) say('⚠ More than 30000 source files: only the first 30000 are ranked. Point /scan at a subfolder.');
-          console.log(dim(`\n   reading ${files.length} source file(s)…`));
+          progress.start(`Reading ${files.length} files`);
           const scan = await scanProject({ files, read });
           let state = await scans.load(root);
-          if (!o.audit) { say('\n' + formatScan(scan, state, { target: o.target, top: o.top, clean }) + '\n'); continue; }
-
-          const next = nextFiles(scan, state, o.audit);
-          if (!next.length) { say('\n' + formatScan(scan, state, { target: o.target, top: o.top, clean }) + '\n✔ Every reviewable file here has been reviewed and none has changed since.\n'); continue; }
-          say(`\n🛡️ [Scan]: reviewing the next ${next.length} file(s), riskiest first — about ${estimateRequests(next)} request(s), plus one per suspected gap.`);
-          // In small batches: findings first, then progress, so stopping a long run loses at most one batch.
-          for (let i = 0; i < next.length; i += SCAN_BATCH) {
-            const batch = next.slice(i, i + SCAN_BATCH);
-            const report = await reviewer.reviewFiles(`files ${i + 1}-${i + batch.length} of ${next.length}, by risk`, batch.map((f) => f.file));
-            const saved = await showReview(report);
-            const shas = new Map(batch.map((f) => [f.file, f.sha]));
-            // A fallback model's answer, or leads that could not be saved, is not a review: the file stays in the queue.
-            const done = report.files.filter((f) => f.trusted && REVIEWED.has(f.verdict));
-            if (saved) state = await scans.record(root, done.map((f) => ({ file: f.file, sha: shas.get(f.file)!, verdict: f.verdict, ...(f.model ? { model: f.model } : {}) })));
-            if (!saved || report.files.some((f) => f.note === 'stopped after provider error') || (batch.length > 0 && report.files.every((f) => f.verdict === 'ERROR'))) {
-              if (i + batch.length < next.length) say(`⚠ Stopped early: ${next.length - i - batch.length} file(s) of this run not tried. /scan --audit carries on from here.`);
-              break;
-            }
+          const next = o.audit ? nextFiles(scan, state, o.audit) : [];
+          if (!next.length) {
+            progress.stop();
+            say('\n' + formatScan(scan, state, { target: o.target, top: o.top, clean }) + '\n');
+            if (o.audit) say('✔ Every reviewable file here has been reviewed, and none has changed since.\n');
+            continue;
           }
-          say('\n' + formatScan(scan, state, { target: o.target, top: Math.min(o.top, 10), clean }) + '\n');
+          note(`\nReviewing the ${next.length} riskiest file(s) not reviewed yet — Ctrl+C stops after the current one.\n`);
+          const before = tokenTracker.getSummary().totalRequests;
+          const reports: ReviewReport[] = [];
+          const saves: (SaveSummary | null)[] = [];
+          stopAsked = false;
+          // In small batches: findings first, then progress, so stopping a long run loses at most one batch.
+          for (let i = 0; i < next.length && !stopAsked; i += SCAN_BATCH) {
+            const batch = next.slice(i, i + SCAN_BATCH);
+            const report = await patientReviewer.reviewFiles(`files ${i + 1}-${i + batch.length} of ${next.length}, by risk`, batch.map((f) => f.file), false, reviewHooks(i, next.length));
+            reports.push(report);
+            progress.set('Tracing callers and saving');
+            const saved = await saveReview(report);
+            saves.push(saved);
+            const shas = new Map(batch.map((f) => [f.file, f.sha]));
+            // Leads that could not be saved are not a review: those files stay in the queue.
+            const done = report.files.filter((f) => f.trusted && REVIEWED.has(f.verdict));
+            if (saved && !saved.failed.length) state = await scans.record(root, done.map((f) => ({ file: f.file, sha: shas.get(f.file)!, verdict: f.verdict, ...(f.model ? { model: f.model } : {}) })));
+            if (!saved || saved.failed.length || report.files.some((f) => f.note === 'stopped after provider error' || f.note === STOPPED_BY_USER) || report.files.every((f) => f.verdict === 'ERROR')) break;
+          }
+          showResults(reports, saves, before, progress.stop());
+          const tried = reports.flatMap((r) => r.files).filter((f) => f.verdict !== 'SKIPPED').length;
+          if (tried < next.length) say(`⚠ ${next.length - tried} file(s) of this run left. /scan --audit carries on from here.`);
+          say('\n' + formatCoverage(scan, state) + '\n');
         } catch (err: any) {
+          progress.stop();
           say(`❌ ${err?.message ?? err}\n`);
         }
+        continue;
+      }
+
+      if (lower === '/details') {
+        if (!lastReports.length) say('Nothing to show yet: /details has the full report of the last /audit or /scan --audit.\n');
+        else say(lastReports.map((r) => formatReport(r)).join('\n') + '\n');
         continue;
       }
 
@@ -314,13 +399,22 @@ async function runCLI() {
 
       if (lower.startsWith('/audit')) {
         const target = hasArg ? arg : './src';
-        say(`\n🛡️ [Review]: per-file data-flow review of '${target}' (read-only)...`);
+        const before = tokenTracker.getSummary().totalRequests;
+        stopAsked = false;
+        progress.start(`Reviewing ${target}`);
         try {
-          await showReview(await reviewer.review(target));
+          const { files, truncated } = await reviewer.listFiles(target);
+          const report = await reviewer.reviewFiles(target, files, truncated, reviewHooks(0, files.length));
+          progress.set('Tracing callers and saving');
+          const saved = await saveReview(report);
+          showResults([report], [saved], before, progress.stop());
+          if (truncated) say('⚠ Only the first 20 files were reviewed. /scan --audit works through a whole project.');
+          else if (!report.complete) say('⚠ Not everything was reviewed by your main model — /details says what is missing.');
         } catch (err: any) {
-          say(`❌ ${err?.message ?? err}`);
+          progress.stop();
+          say(`❌ ${shortError(String(err?.message ?? err))}`);
         }
-        say('');
+        console.log('');
         continue;
       }
 
@@ -695,13 +789,15 @@ async function runCLI() {
           const todo = picked.slice(0, max);
           say(`\n🛡️ [Authz]: ${todo.length} of ${picked.length} route(s)${all ? '' : ' that take an object id (path, query or body)'} — one request each (login-only routes first, admin-only last)` +
             (picked.length > max ? `; the rest: --max ${picked.length}` : ''));
-          const authz = new AuthzReviewer(llmProvider, { onUsage, log: (m) => console.log(dim(m)) });
+          const authz = new AuthzReviewer(llmProvider, { onUsage, log: engineLog });
+          progress.start(`Checking ${todo.length} route(s)`);
           const results: AuthzResult[] = await reviewRoutes(authz, todo, read, {
             concurrency: parallel,
             delayMs: delay * 1000,
-            onRoute: (k, route) => console.log(dim(`   ${k + 1}/${todo.length} ${route.method} ${clean(route.path, 70)}`)),
-            log: (m) => console.log(dim(m))
+            onRoute: (k, route) => progress.set(`Checking ${route.method} ${clean(route.path, 60)}  ${k + 1}/${todo.length}`),
+            log: engineLog
           });
+          progress.stop();
           say('\n' + formatAuthz(results, clean));
           const { leads, reviewed } = authzLeads(results);
           const saveRoot = await fs.realpath(process.cwd());
@@ -747,11 +843,13 @@ async function runCLI() {
         continue;
       }
       contextManager.appendHistory('user', trimmed);
-      console.log(dim('\n🔄 Running main agent loop...'));
-      await agent.runAutonomousLoop(6);
-      say('');
+      console.log('');
+      progress.start('Thinking');
+      try { await agent.runAutonomousLoop(6); } finally { progress.stop(); }
+      console.log('');
     }
   } finally {
+    progress.stop();
     rl.close();
   }
 }

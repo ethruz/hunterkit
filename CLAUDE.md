@@ -24,6 +24,7 @@ Two halves in one repo:
 | `/audit <path>` | Per-file data-flow review: model judges flows, code grounds every claim, second pass on each GAP. Saves every grounded GAP to findings/. | yes |
 | `/scan [path] [--top N] [--audit [N]] [--reset]` | Ranks every source file by plain signals (request input, routes with object ids, sinks, imports away from input, sensitive names) — code only, same order every run. `--audit N` reviews the next N reviewable files through FileReviewer, 5 at a time: findings saved first, then progress (`.hunterkit/scans/`, keyed by project root, per-file hash). Only a trusted GAP/UNCLEAR/HOLDS/NO_FLOWS counts as reviewed; a changed file is queued again. Always prints coverage. | ranking: no; --audit: yes |
 | `/help [command]` · `/theme [name]` | From src/ui/. Every command must be in `COMMANDS` (src/ui/help.ts) — a test compares it with cli.ts. An unknown /command is refused with a suggestion, never sent to the model. | no |
+| `/details` | Full `formatReport` of the last /audit or /scan --audit. | no |
 | `/findings [status]` | List saved findings (lead, triaged, confirmed, reported, rejected). | no |
 | `/finding <id> [<status> <note>]` | Show one, or move it. Code enforces lead → triaged → confirmed → reported (any → rejected, rejected → lead); confirm/reject need a note. | no |
 | `/routes [path] [--all]` | Every HTTP route: method, path, object ids (path parameters, plus id-like names the handler reads from the query string or body — `query.ownerId`, `body.taskId` — for Express, Next.js, Flask/Django, Laravel/PHP, Go, Rails), comments ignored, auth-like hint (on the route, its class/group/file, inside the handler, or a Next.js global proxy/middleware). Express: reads one-line `app.use('/prefix', …, router)` mounts — adds the prefix, and auth-like middleware in front of the router (its own arguments, or an earlier `app.use('/api', requireUser)` covering the path, in registration order). Names like authorId / authLimiter / authRoutes are not counted as checks. For a Next.js guard, reads its top-level path lists by name (public / protected) and sorts routes: public surface, named in both (precedence), in no list (guard default decides), own check, id parameters. Compact by default; `--all` lists every route. Pattern library: Express-style, Next.js, NestJS, Flask, FastAPI, Django, Rails, Laravel, Go, Spring, ASP.NET. | no |
@@ -68,7 +69,7 @@ hunterkit/
 │   ├── types/index.ts
 │   ├── skills/code-auditing/     taint-analysis.md · sql-injection.md · idor-analysis.md
 │   ├── tools/                    hardened: ProjectFileReader · PatchTool · DirectoryListTool · SemgrepTool · pathGuard
-│   ├── ui/                       theme.ts (colours, control-character stripping) · help.ts (command list)
+│   ├── ui/                       theme.ts (colours, control-character stripping) · help.ts (command list) · progress.ts (live line) · results.ts (short review output)
 │   └── engine/
 │       ├── ProjectScan.ts        /scan: file ranking, review progress, coverage
 │       ├── FileReviewer.ts       /audit: chunking, grounding, second pass, report
@@ -125,6 +126,9 @@ Local only, never committed: .env (chmod 600) · findings/ · programs/ · venv/
 
 - Print engine text with `say()` (theme.text), never raw console.log: it strips control characters from target and model text.
 - Engine modules return plain text. Colour only in src/ui and cli.ts.
+- While something runs, print through `note()` / `progress`, never console.log: a spinner owns the last line. Request, wait and chunk messages go to `engineLog` (verbose only).
+- The short view (src/ui/results.ts) may fold results but must count what it folds; `/details` shows all of it.
+- /scan --audit uses the primary model only and waits (`patientProvider`); /audit and prompts keep the fallback models.
 
 ## Testing conventions
 - node:test + node:assert/strict. Files in test/*.test.ts. Python: stdlib unittest in tests_py/.

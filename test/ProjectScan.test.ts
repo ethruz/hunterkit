@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
-import { estimateRequests, fileState, formatScan, nextFiles, parseScanCommand, SCAN_MAX_BYTES, scanProject, ScanStore } from '../src/engine/ProjectScan';
+import { fileState, formatCoverage, formatScan, nextFiles, parseScanCommand, SCAN_MAX_BYTES, scanProject, ScanStore } from '../src/engine/ProjectScan';
 
 const dirs: string[] = [];
 after(async () => { for (const d of dirs) await fs.rm(d, { recursive: true, force: true }); });
@@ -89,9 +89,10 @@ test('progress file: owner-only; a damaged one is an error, not "nothing reviewe
 test('report: says what is left and never calls anything safe', async () => {
   const s = await scanApp();
   const out = formatScan(s, { root: '/x', files: {} }, { top: 2 });
-  assert.match(out, /Coverage: 0 of \d+ reviewable file\(s\) reviewed \(0%\)/);
+  assert.match(out, /Coverage: 0 of \d+ file\(s\) reviewed \(0%\), \d+ to do/);
   assert.match(out, /… \d+ more \(--top \d+\)/);
   assert.match(out, /not a verdict/);
+  assert.match(formatCoverage(s, { root: '/x', files: {} }), /next: src\/routes\/invoices\.js/);
   assert.doesNotMatch(out, /\bsafe\b|no vulnerabilities/i);
 });
 
@@ -101,5 +102,4 @@ test('/scan options: numbers are optional for --audit; typos and bad numbers are
   assert.equal(parseScanCommand('--audit 25').audit, 25);
   assert.equal(parseScanCommand('--reset').reset, true);
   for (const bad of ['--top', '--top 0', '--audit 0', '--audit 999', '--audti', 'a b']) assert.throws(() => parseScanCommand(bad), /Usage: \/scan/, bad);
-  assert.equal(estimateRequests([{ bytes: 100 }, { bytes: 16000 }] as any), 4);
 });

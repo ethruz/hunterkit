@@ -19,7 +19,7 @@ const [CODE, LIVE, TRACK, SELF] = GROUPS;
 
 export const COMMANDS: Command[] = [
   { name: 'scan', group: CODE, model: 'optional', usage: '/scan [path] [--top N] [--audit [N]] [--reset]', what: 'Rank the whole project, riskiest files first',
-    more: ['Ranking reads every source file and needs no model.', '--audit N reviews the next N files from the top with your model (default 10) and remembers them, so the next run carries on.', 'A file that changed after its review goes back in the queue.', '--reset forgets which files were reviewed.'],
+    more: ['Ranking reads every source file and needs no model.', '--audit N reviews the next N files from the top with your model (default 10) and remembers them, so the next run carries on.', 'A file that changed after its review goes back in the queue.', 'It waits out rate limits. Ctrl+C stops after the current file and keeps what is done.', '--reset forgets which files were reviewed.'],
     examples: ['/scan', '/scan server --top 50', '/scan --audit 10'] },
   { name: 'routes', group: CODE, usage: '/routes [path] [--all]', what: 'Every HTTP route: ids it takes, auth hints, what the guard misses', examples: ['/routes', '/routes server/src --all'] },
   { name: 'siblings', group: CODE, usage: '/siblings [path]', what: 'The route that skips a check its neighbours make', examples: ['/siblings'] },
@@ -27,6 +27,7 @@ export const COMMANDS: Command[] = [
     more: ['Without a model it only flags handlers with no access check at all.'], examples: ['/authz --max 10', '/authz server --parallel 4'] },
   { name: 'audit', group: CODE, model: 'yes', usage: '/audit <path>', what: 'Data-flow review of a file or small folder (20 files at most)',
     more: ['For a whole project use /scan --audit.'], examples: ['/audit src/routes', '/audit src/upload.ts'] },
+  { name: 'details', group: CODE, usage: '/details', what: 'Full report of the last review: every flow, note and unclear result', more: ['Set HUNTERKIT_VERBOSE=1 before starting to see every request and wait as well.'] },
   { name: 'trace', group: CODE, usage: '/trace <file>:<line>', what: 'Who calls this function, up to request handlers (JS/TS)', examples: ['/trace src/image.js:90'] },
   { name: 'taint', group: CODE, usage: '/taint <file>', what: 'Quick pattern search for dangerous calls in one file', examples: ['/taint src/server.js'] },
 

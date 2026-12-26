@@ -426,7 +426,7 @@ export function formatList(findings: Finding[], unreadable: string[]): string {
   const out: string[] = [];
   if (!findings.length) out.push('No findings.');
   for (const f of findings) {
-    const flags = [f.origin === 'sibling-check' ? 'code check, model said HOLDS' : f.origin === 'authz' ? `/authz ${f.verdict ?? ''}`.trim() : f.origin === 'route-siblings' ? '/siblings' : f.verification ?? 'unchecked', ...(f.reach ? [`reach ${f.reach.status}`] : []), ...(f.siblings?.siblings.length ? ['⚑ other check exists'] : []),
+    const flags = [f.origin === 'sibling-check' ? 'code check, model said HOLDS' : f.origin === 'authz' ? `/authz ${f.verdict ?? ''}`.trim() : f.origin === 'route-siblings' ? '/siblings' : f.verification === 'confirmed' ? 'second look agreed' : f.verification ?? 'unchecked', ...(f.reach ? [`reach ${f.reach.status}`] : []), ...(f.siblings?.siblings.length ? ['⚑ other check exists'] : []),
       ...(f.advisories?.matches.some((m) => m.label === 'likely-duplicate') ? ['⚠ likely duplicate'] : f.advisories?.matches.some((m) => m.label === 'possible-incomplete-fix') ? ['⚠ possible incomplete fix'] : []),
       ...(f.disclosed?.matches.some((m) => m.label === 'similar') ? ['⚠ similar disclosed report'] : []), ...(f.trusted ? [] : ['fallback model'])].join(', ');
     out.push(`${f.id}  ${f.status.padEnd(9)} ${f.route ? `${f.route.method} ${clean(f.route.path, 50)}  ` : ''}${clean(`${f.file}:${f.line}`, 70)}  (${flags}; seen ${f.seen}×)`);

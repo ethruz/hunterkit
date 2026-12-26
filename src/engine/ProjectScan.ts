@@ -228,9 +228,6 @@ export function nextFiles(scan: ScanResult, state: ScanState, n: number): ScanFi
   return scan.files.filter((f) => f.reviewable && fileState(f, state) !== 'reviewed').slice(0, n);
 }
 
-/** Rough request count: chunks of ~8000 characters, one request each (second looks come on top). */
-export const estimateRequests = (files: ScanFile[], chunk = 8000) => files.reduce((n, f) => n + Math.max(1, Math.ceil((f.bytes * 1.15) / chunk)), 0);
-
 export interface ScanArgs { target: string; top: number; audit: number; reset: boolean }
 export function parseScanCommand(arg: string): ScanArgs {
   const usage = 'Usage: /scan [path] [--top N] [--audit [N]] [--reset]';
@@ -258,7 +255,6 @@ export function parseScanCommand(arg: string): ScanArgs {
 export function formatScan(scan: ScanResult, state: ScanState, opts: { target?: string; top?: number; clean?: (s: string, max?: number) => string } = {}): string {
   const clean = opts.clean ?? ((s: string) => s);
   const top = opts.top ?? 20;
-  const count = (s: FileState) => scan.files.filter((f) => fileState(f, state) === s).length;
   const signal = scan.files.filter((f) => f.score > 0).length;
   const out: string[] = [];
   out.push(`Scan of ${opts.target ?? '.'}: ${scan.files.length} source file(s) ranked, ${scan.routes} route(s) found — riskiest first`);
@@ -274,9 +270,19 @@ export function formatScan(scan: ScanResult, state: ScanState, opts: { target?: 
   }
   if (scan.files.length > top) out.push(`  … ${scan.files.length - top} more (--top ${Math.min(500, scan.files.length)})`);
   out.push('');
-  const reviewed = count('reviewed');
-  const can = scan.files.filter((f) => f.reviewable).length;
-  out.push(`Coverage: ${reviewed} of ${can} reviewable file(s) reviewed${can ? ` (${Math.floor((reviewed / can) * 100)}%)` : ''} — ${count('pending')} to do, ${count('changed')} changed since review, ${scan.files.length - can} to read by hand (other language or too big)`);
+  out.push(formatCoverage(scan, state, 0));
   out.push(`  note: the score is a reading order, not a verdict. ${scan.files.length - signal} file(s) showed no signal; that does not mean they are fine.`);
+  return out.join('\n');
+}
+
+/** What is done and what comes next, in one or two lines. */
+export function formatCoverage(scan: ScanResult, state: ScanState, upNext = 3): string {
+  const count = (s: FileState) => scan.files.filter((f) => fileState(f, state) === s).length;
+  const can = scan.files.filter((f) => f.reviewable).length;
+  const reviewed = scan.files.filter((f) => f.reviewable && fileState(f, state) === 'reviewed').length;
+  const extra = [count('changed') && `${count('changed')} changed since review`, scan.files.length - can && `${scan.files.length - can} to read by hand (other language or too big)`].filter(Boolean);
+  const out = [`Coverage: ${reviewed} of ${can} file(s) reviewed${can ? ` (${Math.floor((reviewed / can) * 100)}%)` : ''}, ${count('pending')} to do${extra.length ? `, ${extra.join(', ')}` : ''}`];
+  const next = nextFiles(scan, state, upNext);
+  if (next.length) out.push(`  next: ${next.map((f) => f.file).join(', ')}`);
   return out.join('\n');
 }

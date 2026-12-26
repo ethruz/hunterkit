@@ -80,6 +80,9 @@ export function declaredFunction(line: string): { name: string; method: boolean 
   if (m) return { name: m[1]!, method: false };
   m = line.match(/\b(?:module\.)?exports\.([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:function\b|\()/);
   if (m) return { name: m[1]!, method: false };
+  // this.save = (req, res) => {   and   Handler.prototype.save = function (req, res) {
+  m = line.match(/^\s*(?:this|[A-Za-z_$][\w$]*\.prototype)\.([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*(?::[^=]+)?=>|[A-Za-z_$][\w$]*\s*=>)/);
+  if (m) return { name: m[1]!, method: true };
   m = line.match(/^\s*([A-Za-z_$][\w$]*)\s*:\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*=>)/);
   if (m) return { name: m[1]!, method: true };
   m = line.match(/^\s*(?:(?:public|private|protected|static|async|override|readonly)\s+)*\*?\s*([A-Za-z_$][\w$]*)\s*(?:<[^>]*>)?\s*\([^)]*\)?\s*(?::\s*[^{]+)?\{?\s*$/);

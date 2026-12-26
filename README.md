@@ -55,6 +55,7 @@ Commands that use a model need `HUNTERKIT_BASE_URL`, `HUNTERKIT_API_KEY` and `HU
 | `/siblings [path]` | Find the route that skips a check its neighbours make | no |
 | `/authz [path]` | Per-route access check: who may touch the object the client picked | optional |
 | `/audit <path>` | Data-flow review per file, with every claim tied to a real line | yes |
+| `/details` | Full report of the last review: every flow, note and unclear result | no |
 | `/trace <file>:<line>` | Who calls this function, up to request handlers (JS/TS) | no |
 | `/har <file.har> --scope host [--js]` | Route map from your own browser capture, plus endpoints hidden in the JS | no |
 | `/chains <file.har>` | Ids one route returns that another accepts | no |
@@ -77,6 +78,8 @@ HunterKit> /scan                 rank everything (free, no model)
 HunterKit> /scan --audit 10      review the 10 riskiest files
 HunterKit> /scan --audit 10      carry on with the next 10
 ```
+
+While it works you see one live line, and only the files with something to look at stand out. It waits out rate limits by itself. Ctrl+C stops after the current file and keeps what's done. `/details` shows everything that was folded away, and `HUNTERKIT_VERBOSE=1` brings back every request.
 
 The report shows what has been reviewed, what is left and what changed since its review. Reviews cover JS, TS and Python; other languages are ranked for you to read.
 

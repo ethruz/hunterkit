@@ -18,6 +18,8 @@ export class ProviderError extends Error {
   }
 }
 
+export type ProviderStatus = { kind: 'request'; model: string; primary: boolean } | { kind: 'wait'; model: string; ms: number };
+
 export interface ChatCompletionsConfig {
   baseUrl: string;
   apiKey: string;
@@ -29,6 +31,8 @@ export interface ChatCompletionsConfig {
   baseDelayMs?: number;
   fetchImpl?: typeof fetch; // injectable for tests
   log?: (msg: string) => void;
+  /** What the provider is doing right now, for a live status line. */
+  onStatus?: (s: ProviderStatus) => void;
   /** How long to skip a model after it is rate-limited on every retry (default 60s). */
   rateLimitCooldownMs?: number;
   /** How long to skip a model whose quota is exhausted (default 15 min). */
@@ -153,6 +157,7 @@ export class ChatCompletionsProvider implements LLMProvider {
   private readonly baseDelayMs: number;
   private readonly fetchImpl: typeof fetch;
   private readonly log: (msg: string) => void;
+  private readonly onStatus: (s: ProviderStatus) => void;
   private readonly rateLimitCooldownMs: number;
   private readonly quotaCooldownMs: number;
   private readonly now: () => number;
@@ -172,6 +177,7 @@ export class ChatCompletionsProvider implements LLMProvider {
     this.baseDelayMs = config.baseDelayMs ?? 2_000;
     this.fetchImpl = config.fetchImpl ?? fetch;
     this.log = config.log ?? ((m) => console.log(m));
+    this.onStatus = config.onStatus ?? (() => {});
     this.rateLimitCooldownMs = config.rateLimitCooldownMs ?? 60_000;
     this.quotaCooldownMs = config.quotaCooldownMs ?? 15 * 60_000;
     this.now = config.now ?? (() => Date.now());
@@ -304,6 +310,7 @@ export class ChatCompletionsProvider implements LLMProvider {
       for (let attempt = 1; attempt <= this.retriesPerModel; attempt++) {
         let response: Response;
         let data: any;
+        this.onStatus({ kind: 'request', model, primary: isPrimary });
         try {
           ({ response, data } = await this.executeRequest(model, payload));
         } catch (err: any) {
@@ -331,6 +338,7 @@ export class ChatCompletionsProvider implements LLMProvider {
             attempts.push(`${model}#${attempt}: ${plan.why}, retry in ${secs}s`);
             if (attempt < this.retriesPerModel) {
               this.log(`⏳ ${model}: ${plan.why}. Waiting ${secs}s, then retrying (attempt ${attempt}/${this.retriesPerModel}).`);
+              this.onStatus({ kind: 'wait', model, ms: plan.ms });
               await this.sleep(plan.ms); // the wait is one of the model's attempts
               continue;
             }
@@ -345,7 +353,7 @@ export class ChatCompletionsProvider implements LLMProvider {
 
         if (response.status === 429 || response.status >= 500) {
           attempts.push(`${model}#${attempt}: HTTP ${response.status}`);
-          if (attempt === this.retriesPerModel && response.status === 429) {
+          if (attempt === this.retriesPerModel && response.status === 429 && this.rateLimitCooldownMs > 0) {
             this.markUnavailable(model, this.rateLimitCooldownMs, 'rate limited on every retry');
           }
           const waitMs = attempt < this.retriesPerModel ? this.delayMs(attempt, response.headers.get('retry-after'), data) : 0;
@@ -353,6 +361,7 @@ export class ChatCompletionsProvider implements LLMProvider {
             `⚠️ [Rate Limited / High Demand] ${model} HTTP ${response.status} (attempt ${attempt}/${this.retriesPerModel})` +
               (waitMs ? `, waiting ${formatDuration(waitMs)}` : '')
           );
+          if (waitMs) this.onStatus({ kind: 'wait', model, ms: waitMs });
           if (waitMs) await this.sleep(waitMs);
           continue;
         }
@@ -413,8 +422,9 @@ export class ChatCompletionsProvider implements LLMProvider {
 
         const content = typeof message.content === 'string' ? message.content.trim() : '';
         if (!content) {
+          // Reasoning models sometimes spend the whole reply thinking. Asking again usually works.
           attempts.push(`${model}: empty content`);
-          break;
+          continue;
         }
         return { finalResponse: content, model, isPrimary, usage };
       }
