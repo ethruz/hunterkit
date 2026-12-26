@@ -22,6 +22,8 @@ Two halves in one repo:
 | Command | What it does | Model? |
 |---|---|---|
 | `/audit <path>` | Per-file data-flow review: model judges flows, code grounds every claim, second pass on each GAP. Saves every grounded GAP to findings/. | yes |
+| `/scan [path] [--top N] [--audit [N]] [--reset]` | Ranks every source file by plain signals (request input, routes with object ids, sinks, imports away from input, sensitive names) — code only, same order every run. `--audit N` reviews the next N reviewable files through FileReviewer, 5 at a time: findings saved first, then progress (`.hunterkit/scans/`, keyed by project root, per-file hash). Only a trusted GAP/UNCLEAR/HOLDS/NO_FLOWS counts as reviewed; a changed file is queued again. Always prints coverage. | ranking: no; --audit: yes |
+| `/help [command]` · `/theme [name]` | From src/ui/. Every command must be in `COMMANDS` (src/ui/help.ts) — a test compares it with cli.ts. An unknown /command is refused with a suggestion, never sent to the model. | no |
 | `/findings [status]` | List saved findings (lead, triaged, confirmed, reported, rejected). | no |
 | `/finding <id> [<status> <note>]` | Show one, or move it. Code enforces lead → triaged → confirmed → reported (any → rejected, rejected → lead); confirm/reject need a note. | no |
 | `/routes [path] [--all]` | Every HTTP route: method, path, object ids (path parameters, plus id-like names the handler reads from the query string or body — `query.ownerId`, `body.taskId` — for Express, Next.js, Flask/Django, Laravel/PHP, Go, Rails), comments ignored, auth-like hint (on the route, its class/group/file, inside the handler, or a Next.js global proxy/middleware). Express: reads one-line `app.use('/prefix', …, router)` mounts — adds the prefix, and auth-like middleware in front of the router (its own arguments, or an earlier `app.use('/api', requireUser)` covering the path, in registration order). Names like authorId / authLimiter / authRoutes are not counted as checks. For a Next.js guard, reads its top-level path lists by name (public / protected) and sorts routes: public surface, named in both (precedence), in no list (guard default decides), own check, id parameters. Compact by default; `--all` lists every route. Pattern library: Express-style, Next.js, NestJS, Flask, FastAPI, Django, Rails, Laravel, Go, Spring, ASP.NET. | no |
@@ -66,7 +68,9 @@ hunterkit/
 │   ├── types/index.ts
 │   ├── skills/code-auditing/     taint-analysis.md · sql-injection.md · idor-analysis.md
 │   ├── tools/                    hardened: ProjectFileReader · PatchTool · DirectoryListTool · SemgrepTool · pathGuard
+│   ├── ui/                       theme.ts (colours, control-character stripping) · help.ts (command list)
 │   └── engine/
+│       ├── ProjectScan.ts        /scan: file ranking, review progress, coverage
 │       ├── FileReviewer.ts       /audit: chunking, grounding, second pass, report
 │       ├── HelperContext.ts      imported helper definitions; import parsing (+ @/ ~/ aliases)
 │       ├── FindingsStore.ts      findings/<id>.json: ids, statuses, history, reach/siblings/advisories
@@ -87,7 +91,7 @@ hunterkit/
 │       ├── AgentLoop.ts · ToolManager.ts · PermissionManager.ts · ContextManager.ts · SkillManager.ts
 │       ├── ChatCompletionsProvider.ts · OpenAICompatProvider.ts · GeminiProvider.ts · TokenTracker.ts
 │       └── TaintGraphEngine.ts (/taint) · AuditAgent.ts (old, unused by /audit)
-├── scripts/       eval-reviewer.ts · eval-reviewer-lib.ts · eval-authz.ts · eval-authz-lib.ts · fetch-evals.ts · eval-clean.ts · probe-models.ts (Gemini only)
+├── scripts/       eval-reviewer.ts · eval-reviewer-lib.ts · eval-authz.ts · eval-authz-lib.ts · fetch-evals.ts · eval-clean.ts · eval-scan.ts (ranking vs real projects; downloads ~700 MB) · probe-models.ts (Gemini only)
 ├── evals/
 │   ├── reviewer/  22 synthetic files + expected.json (11 bug/fix pairs, 9 classes)
 │   ├── cve/       9 real GitHub advisories × before/after fix: expected.json + sources.json (files downloaded)
@@ -117,7 +121,10 @@ Local only, never committed: .env (chmod 600) · findings/ · programs/ · venv/
 - Do not weaken ProjectFileReader / PatchTool / DirectoryListTool / SemgrepTool. Changes need new tests.
 - Subprocesses: execFile with an argument array. Never shell: true, never string commands.
 - API keys: headers only, never URLs or logs. Never paste keys in chat or commands; use `read -rs`.
-- Only HunterKit's own findings/ is ever written by the agent's code paths — never the audited project.
+- Only HunterKit's own findings/ and .hunterkit/ are ever written by the agent's code paths — never the audited project.
+
+- Print engine text with `say()` (theme.text), never raw console.log: it strips control characters from target and model text.
+- Engine modules return plain text. Colour only in src/ui and cli.ts.
 
 ## Testing conventions
 - node:test + node:assert/strict. Files in test/*.test.ts. Python: stdlib unittest in tests_py/.

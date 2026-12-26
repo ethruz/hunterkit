@@ -722,6 +722,11 @@ export class FileReviewer {
 
   async review(target: string): Promise<ReviewReport> {
     const { files, truncated } = await this.listFiles(target);
+    return this.reviewFiles(target, files, truncated);
+  }
+
+  /** Reviews exactly these files, in this order (/scan --audit picks them). `label` is for the report. */
+  async reviewFiles(label: string, files: string[], truncated = false): Promise<ReviewReport> {
     const reports: FileReport[] = [];
 
     for (let i = 0; i < files.length; i++) {
@@ -747,7 +752,7 @@ export class FileReviewer {
     const complete =
       !truncated &&
       reports.every((r) => r.trusted && !['REFUSED', 'ERROR'].includes(r.verdict) && r.verdict !== 'SKIPPED');
-    return { target, files: reports, truncated, complete };
+    return { target: label, files: reports, truncated, complete };
   }
 }
 

@@ -6,6 +6,10 @@ Tooling for bug bounty hunters. It maps an app's routes, points at access-contro
 
 > Only use HunterKit on code you may review and on programs that authorise testing. You are responsible for staying in scope.
 
+![HunterKit ranking a small demo project and flagging a route that skips an owner check](docs/screenshot.svg)
+
+> Early version (0.x). Commands and output may change.
+
 ## What's inside
 
 | Part | Language | What it does |
@@ -35,8 +39,9 @@ cd ~/code/some-project
 Then try:
 
 ```
-HunterKit> /routes
+HunterKit> /scan
 HunterKit> /siblings
+HunterKit> /help
 ```
 
 Commands that use a model need `HUNTERKIT_BASE_URL`, `HUNTERKIT_API_KEY` and `HUNTERKIT_MODELS` (any OpenAI-compatible endpoint), or `GEMINI_API_KEY`. See [.env.example](.env.example).
@@ -45,6 +50,7 @@ Commands that use a model need `HUNTERKIT_BASE_URL`, `HUNTERKIT_API_KEY` and `HU
 
 | Command | What it does | Model |
 |---|---|---|
+| `/scan [path] [--audit [N]]` | Rank every source file, riskiest first. `--audit` reviews the next N with your model and remembers where it stopped | optional |
 | `/routes [path]` | Map HTTP routes, the ids they take and any auth hint. Reads Express, Next.js, NestJS, Flask, FastAPI, Django, Rails, Laravel, Go, Spring and ASP.NET patterns | no |
 | `/siblings [path]` | Find the route that skips a check its neighbours make | no |
 | `/authz [path]` | Per-route access check: who may touch the object the client picked | optional |
@@ -59,10 +65,26 @@ Commands that use a model need `HUNTERKIT_BASE_URL`, `HUNTERKIT_API_KEY` and `HU
 | `/findings`, `/finding <id>` | Track leads: lead → triaged → confirmed → reported | no |
 | `/advisories <id>` | Has this been reported already? Checks published GitHub advisories | no |
 | `/export <id>` | Turn a confirmed finding into input for `draft` | no |
+| `/help [command]` | All commands, or options and examples for one | no |
+| `/theme [name]` | Colours: ocean, ember, matrix, violet, light, plain | no |
+
+`NO_COLOR=1` turns colour off, and it's off automatically when output isn't a terminal.
+
+### Working through a big project
+
+```
+HunterKit> /scan                 rank everything (free, no model)
+HunterKit> /scan --audit 10      review the 10 riskiest files
+HunterKit> /scan --audit 10      carry on with the next 10
+```
+
+The report shows what has been reviewed, what is left and what changed since its review. Reviews cover JS, TS and Python; other languages are ranked for you to read.
+
+**How good is the ranking?** We ran it on 16 real open-source projects, at 19 fixes for published advisories, and checked where the affected file landed. After tuning on 9 of them, 6 of the other 10 landed in the top 10% on the first try. We then added framework patterns those misses showed were lacking, and now 18 of 19 land in the top 10% and 11 of 19 in the first 50 files. Those 10 are no longer unseen, so expect results on a new project to be closer to the first number. `npx tsx scripts/eval-scan.ts` repeats the test (about 700 MB of downloads).
 
 ### What touches the network
 
-- Model commands send code from the project you're reviewing to the model provider you set.
+- Model commands (`/audit`, `/scan --audit`, `/authz` and plain prompts) send code from the project you're reviewing to the model provider you set.
 - `/advisories` queries GitHub, and HexBrain if you set its key.
 - `/replay --send` is the only command that sends requests to a target. It needs a saved program scope and a typed confirmation, sticks to in-scope hosts and the program's rate limit, and is GET-only unless you add `--writes`.
 
@@ -89,6 +111,7 @@ The drafter doesn't fill gaps with guesses: missing details become `[TODO]`. Aft
 ## Limits
 
 - Leads can be wrong in both directions. No output means "nothing flagged", never "safe".
+- `/scan` gives a reading order. A low score doesn't mean a file is fine.
 - Results from `/audit` and `/authz` depend heavily on the model you use.
 - Caller tracing and sibling guards read JS/TS only.
 - `/taint` is a pattern search, not real taint analysis.
