@@ -5,7 +5,7 @@ import path from 'path';
 import { classify, evaluateModel, filterPairs, hitDailyLimit, loadExpected, pairKey, parseArgs, scorePairs, summarizeRuns, tally, Expected, FileResult } from '../scripts/eval-reviewer-lib';
 import { FileReport, Flow } from '../src/engine/FileReviewer';
 import { collectHelpers } from '../src/engine/HelperContext';
-import { FileReadTool } from '../src/tools/FileReadTool';
+import { ProjectFileReader } from '../src/tools/ProjectFileReader';
 import { missingEvals } from './evalFiles';
 
 const NO_CVE = missingEvals('cve');
@@ -67,7 +67,7 @@ test('cve set: layout — one reviewed file per fixture folder, at its real repo
 test('cve set: a fixed file sees the helper that does its check (isLoginRedirectAllowed for the SAML relay state)', { skip: NO_CVE }, async () => {
   const key = Object.keys(await rawExpected()).find((k) => k.startsWith('saml-router-') && k.endsWith('saml.ts'))!;
   const src = await fs.readFile(path.join(DIR, key), 'utf-8');
-  const reader = new FileReadTool(DIR);
+  const reader = new ProjectFileReader(DIR);
   const h = await collectHelpers(key, src, src.split('\n'), 1, (p) => reader.execute({ filePath: p }));
   const shown = h.snippets.find((s) => s.name === 'isLoginRedirectAllowed');
   assert.ok(shown, `isLoginRedirectAllowed should be shown; missing: ${h.missing.join(', ')}`);

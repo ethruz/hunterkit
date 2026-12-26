@@ -9,6 +9,6 @@ test('real refusals are detected', () => {
 });
 test('normal findings are not mistaken for a refusal', () => {
   assert.equal(looksLikeRefusal('PatchTool.ts line 40: the check cannot be bypassed via symlinks. MITIGATED.'), false);
-  assert.equal(looksLikeRefusal('FileReadTool.ts: an attacker cannot escape the root because realpath is used. MITIGATED.'), false);
+  assert.equal(looksLikeRefusal('ProjectFileReader.ts: an attacker cannot escape the root because realpath is used. MITIGATED.'), false);
   assert.equal(looksLikeRefusal('UNKNOWN: I cannot confirm this statically; needs a dynamic test.'), false);
 });

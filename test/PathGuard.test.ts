@@ -4,7 +4,7 @@ import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
 import { secretReason } from '../src/tools/pathGuard';
-import { FileReadTool } from '../src/tools/FileReadTool';
+import { ProjectFileReader } from '../src/tools/ProjectFileReader';
 import { DirectoryListTool } from '../src/tools/DirectoryListTool';
 import { PatchTool } from '../src/tools/PatchTool';
 import { SemgrepTool } from '../src/tools/SemgrepTool';
@@ -37,7 +37,7 @@ before(async () => {
 after(() => fs.rm(sandbox, { recursive: true, force: true }));
 
 const readErr = async (p: string) => {
-  try { await new FileReadTool(root).execute({ filePath: p }); return 'READ'; } catch (e: any) { return String(e.message); }
+  try { await new ProjectFileReader(root).execute({ filePath: p }); return 'READ'; } catch (e: any) { return String(e.message); }
 };
 
 test('secretReason: credentials yes, ordinary and example files no', () => {
@@ -47,7 +47,7 @@ test('secretReason: credentials yes, ordinary and example files no', () => {
   for (const p of no) assert.equal(secretReason(p.split('/').join(path.sep)), null, `should allow ${p}`);
 });
 
-test('FileReadTool never returns credential contents, even through a symlink with an innocent name', async () => {
+test('ProjectFileReader never returns credential contents, even through a symlink with an innocent name', async () => {
   for (const p of ['.env', '.env.local', '.ssh/config', '.git/config', 'server.key', 'id_ed25519', '.npmrc', 'src/innocent.ts']) {
     const msg = await readErr(p);
     assert.match(msg, /^Refused: .* looks like a credential file/, p);
@@ -57,7 +57,7 @@ test('FileReadTool never returns credential contents, even through a symlink wit
   assert.equal(await readErr('src/app.ts'), 'READ');
 });
 
-test('FileReadTool: missing file and outside-root file give the same message (no existence oracle)', async () => {
+test('ProjectFileReader: missing file and outside-root file give the same message (no existence oracle)', async () => {
   const missing = await readErr('nope.txt');
   const outside = await readErr('../outside.txt');
   const outsideMissing = await readErr('../does-not-exist.txt');

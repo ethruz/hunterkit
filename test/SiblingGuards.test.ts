@@ -5,7 +5,7 @@ import os from 'os';
 import path from 'path';
 import { findSiblingGuards, formatSiblings, sinkTopics } from '../src/engine/SiblingGuards';
 import { candidatePaths, parseLocalImports } from '../src/engine/HelperContext';
-import { FileReadTool } from '../src/tools/FileReadTool';
+import { ProjectFileReader } from '../src/tools/ProjectFileReader';
 
 const sandboxes: string[] = [];
 after(async () => {
@@ -18,7 +18,7 @@ async function project(files: Record<string, string>) {
     await fs.mkdir(path.join(root, path.dirname(f)), { recursive: true });
     await fs.writeFile(path.join(root, f), src);
   }
-  const reader = new FileReadTool(root);
+  const reader = new ProjectFileReader(root);
   return { root, run: (file: string, flowText: string, list = Object.keys(files)) =>
     findSiblingGuards(file, flowText, { files: list, read: (p) => reader.execute({ filePath: p }) }) };
 }

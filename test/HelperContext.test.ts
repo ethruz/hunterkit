@@ -11,7 +11,7 @@ import {
   formatHelpers,
   helperPriority
 } from '../src/engine/HelperContext';
-import { FileReadTool } from '../src/tools/FileReadTool';
+import { ProjectFileReader } from '../src/tools/ProjectFileReader';
 
 // ── parsing imports ────────────────────────────────────────────────────────────────────────────
 
@@ -152,7 +152,7 @@ before(async () => {
 after(() => fs.rm(sandbox, { recursive: true, force: true }));
 
 const readerFor = () => {
-  const r = new FileReadTool(root);
+  const r = new ProjectFileReader(root);
   const seen: string[] = [];
   return { seen, read: (p: string) => { seen.push(p); return r.execute({ filePath: p }); } };
 };

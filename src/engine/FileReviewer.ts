@@ -1,6 +1,6 @@
 import fs from 'fs/promises';
 import path from 'path';
-import { FileReadTool } from '../tools/FileReadTool';
+import { ProjectFileReader } from '../tools/ProjectFileReader';
 import { CompletionResult, LLMProvider, looksLikeRefusal } from './AgentLoop';
 import { collectHelpers, formatHelpers, HelperContext } from './HelperContext';
 
@@ -8,7 +8,7 @@ import { collectHelpers, formatHelpers, HelperContext } from './HelperContext';
  * Per-file data-flow reviewer.
  *
  * Code decides WHAT is read (walks the target, skips symlinks/vendor dirs, reads through the
- * hardened FileReadTool). The model answers ONE narrow question per file and returns JSON.
+ * hardened ProjectFileReader). The model answers ONE narrow question per file and returns JSON.
  * Code then GROUNDS every claim (the cited line must exist and contain the quoted code)
  * and computes each file's verdict. The model never gets to say "safe".
  */
@@ -460,7 +460,7 @@ export class FileReviewer {
   private readonly maxFileBytes: number;
   private readonly maxChunkChars: number;
   private readonly chunkOverlapLines: number;
-  private readonly reader: FileReadTool;
+  private readonly reader: ProjectFileReader;
   private readonly helperContext: boolean;
   private readonly maxHelperChars: number;
   private readonly verifyGaps: boolean;
@@ -475,7 +475,7 @@ export class FileReviewer {
     const envChunk = Number(process.env.HUNTERKIT_CHUNK_CHARS);
     this.maxChunkChars = opts.maxChunkChars ?? (Number.isFinite(envChunk) && envChunk >= 1000 ? envChunk : 8000);
     this.chunkOverlapLines = opts.chunkOverlapLines ?? 15;
-    this.reader = new FileReadTool(this.rootDir);
+    this.reader = new ProjectFileReader(this.rootDir);
     this.helperContext = opts.helperContext ?? true;
     this.maxHelperChars = opts.maxHelperChars ?? 3000;
     this.verifyGaps = opts.verifyGaps ?? false;

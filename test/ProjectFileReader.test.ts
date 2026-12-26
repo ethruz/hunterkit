@@ -4,14 +4,14 @@ import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
 import { execFileSync } from 'child_process';
-import { FileReadTool } from '../src/tools/FileReadTool';
+import { ProjectFileReader } from '../src/tools/ProjectFileReader';
 
 const isWin = process.platform === 'win32';
 
 let sandbox: string;
 let root: string;
 let outside: string;
-let tool: FileReadTool;
+let tool: ProjectFileReader;
 
 before(async () => {
   sandbox = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'hk-fileread-')));
@@ -36,7 +36,7 @@ before(async () => {
 
   if (!isWin) execFileSync('mkfifo', [path.join(root, 'pipe')]);
 
-  tool = new FileReadTool(root);
+  tool = new ProjectFileReader(root);
 });
 
 after(async () => {
@@ -92,7 +92,7 @@ test('rejects empty / non-string input', async () => {
 test('missing file gives not-found, not a crash', () => denied('nope.txt', /Not found or outside the project root/));
 
 test('advertises a filePath parameter schema to the model', () => {
-  const t = new FileReadTool();
+  const t = new ProjectFileReader();
   assert.deepEqual((t as any).parameters.required, ['filePath']);
   assert.equal((t as any).parameters.properties.filePath.type, 'string');
 });

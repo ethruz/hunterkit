@@ -7,7 +7,7 @@ const MAX_ENTRIES = 500;
 
 /**
  * Lists one directory inside the project root.
- * Same boundary rule as FileReadTool: resolve every symlink, then require the REAL path to be
+ * Same boundary rule as ProjectFileReader: resolve every symlink, then require the REAL path to be
  * inside the root. Symlinks inside the listed directory are reported as 'symlink', never followed.
  */
 export class DirectoryListTool implements AgentTool {

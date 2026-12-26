@@ -13,7 +13,7 @@ const CHUNK_SIZE = 64 * 1024;
 const OPEN_FLAGS =
   fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0) | (fsConstants.O_NONBLOCK ?? 0);
 
-export class FileReadTool {
+export class ProjectFileReader {
   public name = 'read_file';
   public description =
     'Read a UTF-8 text file inside the project root. Resolves symlinks, blocks traversal/escapes, rejects non-regular, binary, and >5MB files.';

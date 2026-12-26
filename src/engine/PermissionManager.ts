@@ -6,7 +6,7 @@
  *  - 'bypass'   : everything runs (only for your own trusted repos — never on code you're auditing)
  *
  * "Ask" really asks: if no approver is configured, the answer is NO.
- * Path safety is NOT checked here — that's the tool's job (FileReadTool/PatchTool use realpath).
+ * Path safety is NOT checked here — that's the tool's job (ProjectFileReader/PatchTool use realpath).
  * A string check on the model's path argument can't see symlinks, so it isn't a security boundary.
  */
 

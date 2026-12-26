@@ -31,7 +31,7 @@ import { formatGraphQL, formatOpenApi, parseGraphQL, parseOpenApi, readJsonSpec 
 import { formatCsp, readCspInput } from './engine/CspRecon';
 import { buildChainGraph, chainsToMermaid, formatChains } from './engine/ChainGraph';
 import { SemgrepTool } from './tools/SemgrepTool';
-import { FileReadTool } from './tools/FileReadTool';
+import { ProjectFileReader } from './tools/ProjectFileReader';
 import { DirectoryListTool } from './tools/DirectoryListTool';
 import { PatchTool } from './tools/PatchTool';
 
@@ -126,7 +126,7 @@ async function runCLI() {
   const permissionManager = new PermissionManager('default', makeApprover(lines));
   const toolManager = new ToolManager(permissionManager);
   toolManager.registerTool(new SemgrepTool());
-  toolManager.registerTool(new FileReadTool());
+  toolManager.registerTool(new ProjectFileReader());
   toolManager.registerTool(new DirectoryListTool());
   toolManager.registerTool(new PatchTool());
 
@@ -164,7 +164,7 @@ async function runCLI() {
   const findings = new FindingsStore(findingsDir);
   const programs = new ProgramStore(defaultProgramsDir());
   // Caller tracing reads the project through the same root-locked reader as /audit.
-  const traceReader = new FileReadTool(process.cwd());
+  const traceReader = new ProjectFileReader(process.cwd());
   const projectFiles = async () => {
     const { files, truncated } = await reviewer.listFiles('.', 5000);
     if (truncated) console.log(dim('   (project has more than 5000 source files — searching the first 5000)'));
@@ -277,7 +277,7 @@ async function runCLI() {
           const f = await findings.get(await findings.resolve(idArg));
           if (!f) throw new Error(`No finding ${idArg}`);
           // Package name/version from the package.json nearest the flagged file (server/, packages/*…), read root-locked like /audit.
-          const reader = new FileReadTool(f.root);
+          const reader = new ProjectFileReader(f.root);
           const pj = await projectPackage(f.file, (p) => reader.execute({ filePath: p }));
           const pkgName = pj?.name;
           const version = pj?.version;
@@ -638,7 +638,7 @@ async function runCLI() {
       }
 
       if (lower.startsWith('/taint')) {
-        const target = hasArg ? arg : './src/tools/FileReadTool.ts';
+        const target = hasArg ? arg : './src/tools/ProjectFileReader.ts';
         console.log(`\n🔍 [Sink Scanner]: pattern-matching '${target}' for dangerous sinks...`);
         const results = await taintEngine.scanFile(target);
         if (results.length === 0) {

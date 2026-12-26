@@ -4,14 +4,14 @@ import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
 import { declaredFunction, enclosing, formatReach, traceCallers } from '../src/engine/CallerTrace';
-import { FileReadTool } from '../src/tools/FileReadTool';
+import { ProjectFileReader } from '../src/tools/ProjectFileReader';
 
 const sandboxes: string[] = [];
 after(async () => {
   for (const d of sandboxes) await fs.rm(d, { recursive: true, force: true });
 });
 
-/** Writes a tiny project and returns a trace function over it (reads go through FileReadTool). */
+/** Writes a tiny project and returns a trace function over it (reads go through ProjectFileReader). */
 async function project(files: Record<string, string>) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'hk-trace-'));
   sandboxes.push(root);
@@ -19,7 +19,7 @@ async function project(files: Record<string, string>) {
     await fs.mkdir(path.join(root, path.dirname(f)), { recursive: true });
     await fs.writeFile(path.join(root, f), src);
   }
-  const reader = new FileReadTool(root);
+  const reader = new ProjectFileReader(root);
   const read = (p: string) => reader.execute({ filePath: p });
   const lineOf = (f: string, needle: string) => files[f]!.split('\n').findIndex((l) => l.includes(needle)) + 1;
   return { root, read, lineOf, trace: (f: string, needle: string, extra: Partial<Parameters<typeof traceCallers>[2]> = {}) =>

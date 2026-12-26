@@ -2,7 +2,7 @@ import { test, after } from 'node:test';
 import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
-import { FileReadTool } from '../src/tools/FileReadTool';
+import { ProjectFileReader } from '../src/tools/ProjectFileReader';
 import assert from 'node:assert/strict';
 import { Advisory, areaWords, checkAdvisories, cmpVersion, fetchAdvisories, FindingLike, formatAdvisories, githubRepoFromRemote, inRange, matchAdvisories, projectPackage } from '../src/engine/AdvisoryCheck';
 
@@ -189,7 +189,7 @@ test('package.json nearest the flagged file (some apps keep it in server/: /advi
   pkgDirs.push(d);
   await fs.mkdir(path.join(d, 'server/src/routes'), { recursive: true });
   await fs.writeFile(path.join(d, 'server/package.json'), JSON.stringify({ name: 'acme-tasks-server', version: '1.4.0' }));
-  const reader = new FileReadTool(d);
+  const reader = new ProjectFileReader(d);
   assert.deepEqual(await projectPackage('server/src/routes/issues.js', (p) => reader.execute({ filePath: p })),
     { at: 'server/package.json', name: 'acme-tasks-server', version: '1.4.0' });
   // Monorepo: the package's own file wins over the root one.

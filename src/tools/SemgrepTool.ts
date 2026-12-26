@@ -8,7 +8,7 @@ import { notAvailable, secretReason, secretRefused } from './pathGuard';
  * Runs the real `semgrep` binary on a path inside the project root.
  *
  * - execFile with an argument array: no shell, so a target path can never become a command.
- * - The target is realpath-bounded to the root, like FileReadTool.
+ * - The target is realpath-bounded to the root, like ProjectFileReader.
  * - If semgrep is missing, times out or fails, the result says so. It NEVER returns an empty
  *   match list unless semgrep actually ran and found nothing.
  */

@@ -65,7 +65,7 @@ hunterkit/
 │   ├── cli.ts                    agent REPL and commands
 │   ├── types/index.ts
 │   ├── skills/code-auditing/     taint-analysis.md · sql-injection.md · idor-analysis.md
-│   ├── tools/                    hardened: FileReadTool · PatchTool · DirectoryListTool · SemgrepTool · pathGuard
+│   ├── tools/                    hardened: ProjectFileReader · PatchTool · DirectoryListTool · SemgrepTool · pathGuard
 │   └── engine/
 │       ├── FileReviewer.ts       /audit: chunking, grounding, second pass, report
 │       ├── HelperContext.ts      imported helper definitions; import parsing (+ @/ ~/ aliases)
@@ -114,7 +114,7 @@ Local only, never committed: .env (chmod 600) · findings/ · programs/ · venv/
 ## Security rules for tools
 - Every path a tool touches: resolve with fs.realpath, then require path.relative(root, real)
   not to start with '..' and not be absolute. String checks (startsWith, includes) are NOT boundaries.
-- Do not weaken FileReadTool / PatchTool / DirectoryListTool / SemgrepTool. Changes need new tests.
+- Do not weaken ProjectFileReader / PatchTool / DirectoryListTool / SemgrepTool. Changes need new tests.
 - Subprocesses: execFile with an argument array. Never shell: true, never string commands.
 - API keys: headers only, never URLs or logs. Never paste keys in chat or commands; use `read -rs`.
 - Only HunterKit's own findings/ is ever written by the agent's code paths — never the audited project.

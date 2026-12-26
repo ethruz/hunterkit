@@ -3,7 +3,7 @@ import { ContextManager } from './ContextManager';
 import { AgentLoop, LLMProvider, LoopResult, DEFAULT_SYSTEM_PROMPT, AgentLoopOptions } from './AgentLoop';
 import { PermissionManager } from './PermissionManager';
 import { SemgrepTool } from '../tools/SemgrepTool';
-import { FileReadTool } from '../tools/FileReadTool';
+import { ProjectFileReader } from '../tools/ProjectFileReader';
 import { DirectoryListTool } from '../tools/DirectoryListTool';
 
 const AUDIT_PROMPT =
@@ -30,7 +30,7 @@ export class AuditAgent {
     // Enforced, not just "PatchTool isn't registered": readonly mode denies every write tool.
     const toolManager = new ToolManager(new PermissionManager('readonly'));
     toolManager.registerTool(new SemgrepTool());
-    toolManager.registerTool(new FileReadTool());
+    toolManager.registerTool(new ProjectFileReader());
     toolManager.registerTool(new DirectoryListTool());
 
     const contextManager = new ContextManager(AUDIT_PROMPT);
