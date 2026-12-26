@@ -1,0 +1,37 @@
+{
+  "name": "hunterkit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bug bounty tooling: map routes, find access-control leads in source code, and draft honest reports. The model judges, code decides.",
+  "license": "MIT",
+  "author": "ethruz",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ethruz/hunterkit.git"
+  },
+  "keywords": [
+    "bug-bounty",
+    "security",
+    "idor",
+    "code-review",
+    "appsec",
+    "llm"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "NODE_NO_WARNINGS=1 tsx --test test/*.test.ts",
+    "typecheck": "tsc -p .",
+    "start": "tsx src/cli.ts",
+    "fetch-evals": "tsx scripts/fetch-evals.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.17.19",
+    "ts-node": "^10.9.2",
+    "tsx": "^3.12.7",
+    "typescript": "^7.0.2",
+    "typescript-printer": "npm:typescript@5.9.3"
+  }
+}

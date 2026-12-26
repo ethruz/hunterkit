@@ -1,0 +1,234 @@
+{
+  "git-show-a/source/platforms/git/localGetFileAtSHA.ts": {
+    "url": "https://raw.githubusercontent.com/danger/danger-js/087a7290264cc6fb7154ea8c2552a7b2cb8b33a3^/source/platforms/git/localGetFileAtSHA.ts",
+    "sha256": "c7602c7a226b8f28bbd7b4310dde85d1bfff3c624d432544c0c1a17d25686a2c"
+  },
+  "git-show-a/source/debug.ts": {
+    "url": "https://raw.githubusercontent.com/danger/danger-js/087a7290264cc6fb7154ea8c2552a7b2cb8b33a3^/source/debug.ts",
+    "sha256": "7aacf3a395399806fc52fd8dbab9982ea6844a67b94a2e09bcb1630a4d04c4e6"
+  },
+  "git-show-b/source/platforms/git/localGetFileAtSHA.ts": {
+    "url": "https://raw.githubusercontent.com/danger/danger-js/087a7290264cc6fb7154ea8c2552a7b2cb8b33a3/source/platforms/git/localGetFileAtSHA.ts",
+    "sha256": "ccf614c985da1ffd0ce94ee608ea5bd32c2199ef6cd7b22bc3b15caa7d9f5188"
+  },
+  "git-show-b/source/debug.ts": {
+    "url": "https://raw.githubusercontent.com/danger/danger-js/087a7290264cc6fb7154ea8c2552a7b2cb8b33a3/source/debug.ts",
+    "sha256": "7aacf3a395399806fc52fd8dbab9982ea6844a67b94a2e09bcb1630a4d04c4e6"
+  },
+  "ci-git-b/packages/core/src/ci-environment/git.ts": {
+    "url": "https://raw.githubusercontent.com/argos-ci/argos-javascript/8355f3af3be3f4fe361d58a688d21535cf672717^/packages/core/src/ci-environment/git.ts",
+    "sha256": "33c1557fa4d0b958ae20486a4779ca3a1d9dbd54896b78e3ec19ea567ef2a4ef"
+  },
+  "ci-git-b/packages/core/src/debug.ts": {
+    "url": "https://raw.githubusercontent.com/argos-ci/argos-javascript/8355f3af3be3f4fe361d58a688d21535cf672717^/packages/core/src/debug.ts",
+    "sha256": "6b3e3e3f4ce837faf1a54a460014836118017ec32705eb2d2b801dbf5a09a684"
+  },
+  "ci-git-a/packages/core/src/ci-environment/git.ts": {
+    "url": "https://raw.githubusercontent.com/argos-ci/argos-javascript/8355f3af3be3f4fe361d58a688d21535cf672717/packages/core/src/ci-environment/git.ts",
+    "sha256": "5f324bfddd0fecf32a43d6bdf23fe74ec5f2de6c2e51be170c93513462de38d8"
+  },
+  "ci-git-a/packages/core/src/debug.ts": {
+    "url": "https://raw.githubusercontent.com/argos-ci/argos-javascript/8355f3af3be3f4fe361d58a688d21535cf672717/packages/core/src/debug.ts",
+    "sha256": "6b3e3e3f4ce837faf1a54a460014836118017ec32705eb2d2b801dbf5a09a684"
+  },
+  "diff-hash-b/js/gitDiffReal/generateDiff/index.js": {
+    "url": "https://raw.githubusercontent.com/danday74/git-diff/bfd727b6cf1daa671c3528d1d681f55b70e8fb19^/js/gitDiffReal/generateDiff/index.js",
+    "sha256": "a24ddaeccb57e7c5c5619f9f799b72884496cfcdefcf7b7a928230bc68bb86a7"
+  },
+  "diff-hash-b/config.js": {
+    "url": "https://raw.githubusercontent.com/danday74/git-diff/bfd727b6cf1daa671c3528d1d681f55b70e8fb19^/config.js",
+    "sha256": "55bfb7b2ad0ff5eb9638a07c278c2b1ee54539ad02616ef5ce66981352def43d"
+  },
+  "diff-hash-b/js/_shared/defaultOptions.js": {
+    "url": "https://raw.githubusercontent.com/danday74/git-diff/bfd727b6cf1daa671c3528d1d681f55b70e8fb19^/js/_shared/defaultOptions.js",
+    "sha256": "b33478cd16b92633adaf4e777704ec1388d7271aa3f1456ac7fa7f8ce35864d4"
+  },
+  "diff-hash-a/js/gitDiffReal/generateDiff/index.js": {
+    "url": "https://raw.githubusercontent.com/danday74/git-diff/bfd727b6cf1daa671c3528d1d681f55b70e8fb19/js/gitDiffReal/generateDiff/index.js",
+    "sha256": "48c51092171c2931b269ed7144007bff6eee616a2004470d2f773515942b1bc9"
+  },
+  "diff-hash-a/config.js": {
+    "url": "https://raw.githubusercontent.com/danday74/git-diff/bfd727b6cf1daa671c3528d1d681f55b70e8fb19/config.js",
+    "sha256": "55bfb7b2ad0ff5eb9638a07c278c2b1ee54539ad02616ef5ce66981352def43d"
+  },
+  "diff-hash-a/js/_shared/defaultOptions.js": {
+    "url": "https://raw.githubusercontent.com/danday74/git-diff/bfd727b6cf1daa671c3528d1d681f55b70e8fb19/js/_shared/defaultOptions.js",
+    "sha256": "b33478cd16b92633adaf4e777704ec1388d7271aa3f1456ac7fa7f8ce35864d4"
+  },
+  "chat-history-a/libs/providers/langchain-mongodb/src/chat_history.ts": {
+    "url": "https://raw.githubusercontent.com/langchain-ai/langchainjs/946e3d856ff1f8ce7f7b9374c83f680a6ada79af^/libs/providers/langchain-mongodb/src/chat_history.ts",
+    "sha256": "5ff761e8005166f02bda689b85c930251c28068f5e8e98ec4c93310c4b6bcf72"
+  },
+  "chat-history-b/libs/providers/langchain-mongodb/src/chat_history.ts": {
+    "url": "https://raw.githubusercontent.com/langchain-ai/langchainjs/946e3d856ff1f8ce7f7b9374c83f680a6ada79af/libs/providers/langchain-mongodb/src/chat_history.ts",
+    "sha256": "ede0169117b26506ccbf4f24275998cf00753f59d1d76742bc4482942c107bd6"
+  },
+  "merge-deep-b/packages/utils/src/mergeDeep.ts": {
+    "url": "https://raw.githubusercontent.com/ardatan/graphql-tools/0b9529f1988fd36186a7c106a6efe0356f1b7f2e^/packages/utils/src/mergeDeep.ts",
+    "sha256": "f2b4a10ab3a8903b6961558c9f7df026ce81b0c359e4d28aa6fe217388350e30"
+  },
+  "merge-deep-b/packages/utils/src/helpers.ts": {
+    "url": "https://raw.githubusercontent.com/ardatan/graphql-tools/0b9529f1988fd36186a7c106a6efe0356f1b7f2e^/packages/utils/src/helpers.ts",
+    "sha256": "418a0f7769ebbf16d9c7a026a207f5ef7554a558b5c39cb0cb5d97eb22f36ab3"
+  },
+  "merge-deep-a/packages/utils/src/mergeDeep.ts": {
+    "url": "https://raw.githubusercontent.com/ardatan/graphql-tools/0b9529f1988fd36186a7c106a6efe0356f1b7f2e/packages/utils/src/mergeDeep.ts",
+    "sha256": "f0f70867e0da51e4f303980505d16573fbbf11b57af89e4f76ca33bb3e2eac0e"
+  },
+  "merge-deep-a/packages/utils/src/helpers.ts": {
+    "url": "https://raw.githubusercontent.com/ardatan/graphql-tools/0b9529f1988fd36186a7c106a6efe0356f1b7f2e/packages/utils/src/helpers.ts",
+    "sha256": "418a0f7769ebbf16d9c7a026a207f5ef7554a558b5c39cb0cb5d97eb22f36ab3"
+  },
+  "attachments-b/plugins/scaffolder-backend-module-confluence-to-markdown/src/actions/confluence/helpers.ts": {
+    "url": "https://raw.githubusercontent.com/backstage/backstage/506c2c11bce3ed9d1f8f50de5d6474b16e43a65e^/plugins/scaffolder-backend-module-confluence-to-markdown/src/actions/confluence/helpers.ts",
+    "sha256": "28a490e4acde90c37af57aea629a52b8ffd2744aa1c59b12d3a084a94d07db33"
+  },
+  "attachments-a/plugins/scaffolder-backend-module-confluence-to-markdown/src/actions/confluence/helpers.ts": {
+    "url": "https://raw.githubusercontent.com/backstage/backstage/506c2c11bce3ed9d1f8f50de5d6474b16e43a65e/plugins/scaffolder-backend-module-confluence-to-markdown/src/actions/confluence/helpers.ts",
+    "sha256": "3819cae5478fbc86e6445e8381eb67a8b3338af4dfbba3281fa4f79767cc6a21"
+  },
+  "redirect-back-a/src/utils/response.ts": {
+    "url": "https://raw.githubusercontent.com/h3js/h3/459a1c6593365b0810e9c502df7c3e82837321d7^/src/utils/response.ts",
+    "sha256": "ef1acd6e7d5d39f5cf89c4b021f90cb752b1b54ce1b240cc3acd873f10f1c1c6"
+  },
+  "redirect-back-a/src/response.ts": {
+    "url": "https://raw.githubusercontent.com/h3js/h3/459a1c6593365b0810e9c502df7c3e82837321d7^/src/response.ts",
+    "sha256": "49c3a19f9b1e2dd9733995e66f565cfd342dbdd382a8a0556b72fdffeac83af4"
+  },
+  "redirect-back-a/src/utils/internal/iterable.ts": {
+    "url": "https://raw.githubusercontent.com/h3js/h3/459a1c6593365b0810e9c502df7c3e82837321d7^/src/utils/internal/iterable.ts",
+    "sha256": "9a6d879657ecc417d304b918367fa869feedecb01f7ee5b4d7edef9dd33f41c9"
+  },
+  "redirect-back-b/src/utils/response.ts": {
+    "url": "https://raw.githubusercontent.com/h3js/h3/459a1c6593365b0810e9c502df7c3e82837321d7/src/utils/response.ts",
+    "sha256": "4db66ed2b700282432690172740a2ba3e4c7dfd12c4eef56ceed721e4e49478b"
+  },
+  "redirect-back-b/src/response.ts": {
+    "url": "https://raw.githubusercontent.com/h3js/h3/459a1c6593365b0810e9c502df7c3e82837321d7/src/response.ts",
+    "sha256": "49c3a19f9b1e2dd9733995e66f565cfd342dbdd382a8a0556b72fdffeac83af4"
+  },
+  "redirect-back-b/src/utils/internal/iterable.ts": {
+    "url": "https://raw.githubusercontent.com/h3js/h3/459a1c6593365b0810e9c502df7c3e82837321d7/src/utils/internal/iterable.ts",
+    "sha256": "9a6d879657ecc417d304b918367fa869feedecb01f7ee5b4d7edef9dd33f41c9"
+  },
+  "saml-router-a/api/src/auth/drivers/saml.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23^/api/src/auth/drivers/saml.ts",
+    "sha256": "ca6bffdc85648d57d1dcd8537e91596c0b4d6009cd3c42ae941b442a54503a58"
+  },
+  "saml-router-a/api/src/auth.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23^/api/src/auth.ts",
+    "sha256": "c3abea6520954c1f2641d3a181d9d89a7df16de509a8bcf38e66f61807fba8df"
+  },
+  "saml-router-a/api/src/constants.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23^/api/src/constants.ts",
+    "sha256": "ec25d22debd2f3abba9ce5293c4c35db1cf2bc097a3c3623b29d32c7f1b1a744"
+  },
+  "saml-router-a/api/src/database/index.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23^/api/src/database/index.ts",
+    "sha256": "0feaeae2f03abd0efc24180b7c58e3d05acbb7744fadafd26ed7e9772bc88058"
+  },
+  "saml-router-a/api/src/emitter.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23^/api/src/emitter.ts",
+    "sha256": "cc4e45e5594f31cc5f99c485db105799505ea114dae0cb7c33e3318bf89061b4"
+  },
+  "saml-router-a/api/src/logger/index.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23^/api/src/logger/index.ts",
+    "sha256": "0f4a071e5e0189d22126a65e24f4ae02c15b1e9956da6cfe14573e754ccc6ee0"
+  },
+  "saml-router-a/api/src/middleware/respond.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23^/api/src/middleware/respond.ts",
+    "sha256": "10abcd9411614c97c2f945920bf3187ff4da16a54830d9ed31e20ff92d2b88b0"
+  },
+  "saml-router-a/api/src/services/authentication.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23^/api/src/services/authentication.ts",
+    "sha256": "3614009510245956ea79681a6ebfc16d639ee6392689e619bd5ee6e4ad964d0b"
+  },
+  "saml-router-a/api/src/utils/async-handler.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23^/api/src/utils/async-handler.ts",
+    "sha256": "b6a1d19881ab81de51a4d8c9d89079c297a37f3d2c0fbcafd1395edec38bcff4"
+  },
+  "saml-router-a/api/src/utils/get-config-from-env.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23^/api/src/utils/get-config-from-env.ts",
+    "sha256": "4c44de69c4b98d0baf0640d0f46f1aca204132aaa9f06bff5975e7bf3daee768"
+  },
+  "saml-router-a/api/src/auth/drivers/local.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23^/api/src/auth/drivers/local.ts",
+    "sha256": "f6ec2d90d48d90ed1860e5f26e088a325410b32fbaf067e67eb3a1cfd42acc86"
+  },
+  "saml-router-a/api/src/utils/is-login-redirect-allowed.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23^/api/src/utils/is-login-redirect-allowed.ts",
+    "sha256": "bbd9f9d6c794a6225a43d5ab0dd141101db5f2e5124cf30c096e692ffdc7c492"
+  },
+  "saml-router-a/api/src/utils/get-schema.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23^/api/src/utils/get-schema.ts",
+    "sha256": "87540a39c4f7adab8241229196aad69402a324b11d80a5be07cb94018dcd8524"
+  },
+  "saml-router-b/api/src/auth/drivers/saml.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23/api/src/auth/drivers/saml.ts",
+    "sha256": "272d95ce60a61e70cdbcc8abece937a13f5cb6d36efe3fe91214b086f97c30d7"
+  },
+  "saml-router-b/api/src/auth.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23/api/src/auth.ts",
+    "sha256": "c3abea6520954c1f2641d3a181d9d89a7df16de509a8bcf38e66f61807fba8df"
+  },
+  "saml-router-b/api/src/constants.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23/api/src/constants.ts",
+    "sha256": "ec25d22debd2f3abba9ce5293c4c35db1cf2bc097a3c3623b29d32c7f1b1a744"
+  },
+  "saml-router-b/api/src/database/index.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23/api/src/database/index.ts",
+    "sha256": "0feaeae2f03abd0efc24180b7c58e3d05acbb7744fadafd26ed7e9772bc88058"
+  },
+  "saml-router-b/api/src/emitter.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23/api/src/emitter.ts",
+    "sha256": "cc4e45e5594f31cc5f99c485db105799505ea114dae0cb7c33e3318bf89061b4"
+  },
+  "saml-router-b/api/src/logger/index.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23/api/src/logger/index.ts",
+    "sha256": "0f4a071e5e0189d22126a65e24f4ae02c15b1e9956da6cfe14573e754ccc6ee0"
+  },
+  "saml-router-b/api/src/middleware/respond.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23/api/src/middleware/respond.ts",
+    "sha256": "10abcd9411614c97c2f945920bf3187ff4da16a54830d9ed31e20ff92d2b88b0"
+  },
+  "saml-router-b/api/src/services/authentication.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23/api/src/services/authentication.ts",
+    "sha256": "3614009510245956ea79681a6ebfc16d639ee6392689e619bd5ee6e4ad964d0b"
+  },
+  "saml-router-b/api/src/utils/async-handler.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23/api/src/utils/async-handler.ts",
+    "sha256": "b6a1d19881ab81de51a4d8c9d89079c297a37f3d2c0fbcafd1395edec38bcff4"
+  },
+  "saml-router-b/api/src/utils/get-config-from-env.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23/api/src/utils/get-config-from-env.ts",
+    "sha256": "4c44de69c4b98d0baf0640d0f46f1aca204132aaa9f06bff5975e7bf3daee768"
+  },
+  "saml-router-b/api/src/utils/get-schema.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23/api/src/utils/get-schema.ts",
+    "sha256": "87540a39c4f7adab8241229196aad69402a324b11d80a5be07cb94018dcd8524"
+  },
+  "saml-router-b/api/src/utils/is-login-redirect-allowed.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23/api/src/utils/is-login-redirect-allowed.ts",
+    "sha256": "bbd9f9d6c794a6225a43d5ab0dd141101db5f2e5124cf30c096e692ffdc7c492"
+  },
+  "saml-router-b/api/src/auth/drivers/local.ts": {
+    "url": "https://raw.githubusercontent.com/directus/directus/dad9576ea9362905cc4de8028d3877caff36dc23/api/src/auth/drivers/local.ts",
+    "sha256": "f6ec2d90d48d90ed1860e5f26e088a325410b32fbaf067e67eb3a1cfd42acc86"
+  },
+  "custom-request-b/packages/plugins/@nocobase/plugin-action-custom-request/src/server/actions/send.ts": {
+    "url": "https://raw.githubusercontent.com/nocobase/nocobase/037dade8592fbab4324107285463f92b45aaa2ff^/packages/plugins/@nocobase/plugin-action-custom-request/src/server/actions/send.ts",
+    "sha256": "52e29167c884c545cbd2cfd66643aa603d16044421a1465b2345c4bbd933f5be"
+  },
+  "custom-request-b/packages/plugins/@nocobase/plugin-action-custom-request/src/server/plugin.ts": {
+    "url": "https://raw.githubusercontent.com/nocobase/nocobase/037dade8592fbab4324107285463f92b45aaa2ff^/packages/plugins/@nocobase/plugin-action-custom-request/src/server/plugin.ts",
+    "sha256": "0acc3c31fed228e1d17fd6ae865ea30b114c6cd27a09b0b22088b7d5f5ae2694"
+  },
+  "custom-request-a/packages/plugins/@nocobase/plugin-action-custom-request/src/server/actions/send.ts": {
+    "url": "https://raw.githubusercontent.com/nocobase/nocobase/037dade8592fbab4324107285463f92b45aaa2ff/packages/plugins/@nocobase/plugin-action-custom-request/src/server/actions/send.ts",
+    "sha256": "09358c85774dc7b13bce3e472301cb0a77c27ab2fad7d5efdb647646e31fffee"
+  },
+  "custom-request-a/packages/plugins/@nocobase/plugin-action-custom-request/src/server/plugin.ts": {
+    "url": "https://raw.githubusercontent.com/nocobase/nocobase/037dade8592fbab4324107285463f92b45aaa2ff/packages/plugins/@nocobase/plugin-action-custom-request/src/server/plugin.ts",
+    "sha256": "0acc3c31fed228e1d17fd6ae865ea30b114c6cd27a09b0b22088b7d5f5ae2694"
+  }
+}

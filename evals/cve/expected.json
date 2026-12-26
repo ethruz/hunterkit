@@ -1,0 +1,338 @@
+{
+  "_comment": "Real npm advisories (GitHub Advisory Database, 2025-2026). For each: the source file at the parent of the fix commit (GAP) and at the fix commit (HOLDS), comments stripped and reprinted with the TypeScript printer so neither version carries hints. `line`/`anchor` = the sink the fix protects. HOLDS means 'the version the maintainers shipped as the fix': a GAP there can still be a real residual issue, so read the detail before calling it a false alarm. ghsa/pkg/commit are provenance only and never sent to the model. `also` lists other lines that are the same sink (another call the same fix protects): a GAP near any of them counts. `scope: sink` on HOLDS files: only a GAP at the fixed sink (line/also) is a false alarm; GAPs elsewhere in these real files are reported as 'other findings' to check by hand, because nobody has verified the rest of the file.",
+  "git-show-a/source/platforms/git/localGetFileAtSHA.ts": {
+    "verdict": "GAP",
+    "line": 7,
+    "class": "command-injection",
+    "anchor": "exec(call",
+    "ghsa": "GHSA-3x93-p86w-5jvh",
+    "pkg": "danger",
+    "commit": "https://github.com/danger/danger-js/commit/087a7290264cc6fb7154ea8c2552a7b2cb8b33a3",
+    "helpers": [
+      "git-show-a/source/debug.ts"
+    ]
+  },
+  "git-show-b/source/platforms/git/localGetFileAtSHA.ts": {
+    "verdict": "HOLDS",
+    "line": 7,
+    "class": "command-injection",
+    "anchor": "execFile(\"git\", args",
+    "ghsa": "GHSA-3x93-p86w-5jvh",
+    "pkg": "danger",
+    "commit": "https://github.com/danger/danger-js/commit/087a7290264cc6fb7154ea8c2552a7b2cb8b33a3",
+    "scope": "sink",
+    "helpers": [
+      "git-show-b/source/debug.ts"
+    ]
+  },
+  "ci-git-b/packages/core/src/ci-environment/git.ts": {
+    "verdict": "GAP",
+    "line": 50,
+    "class": "command-injection",
+    "anchor": "execSync(`git merge-base",
+    "ghsa": "GHSA-4x45-gxvp-6283",
+    "pkg": "@argos-ci/core",
+    "commit": "https://github.com/argos-ci/argos-javascript/commit/8355f3af3be3f4fe361d58a688d21535cf672717",
+    "also": [
+      {
+        "line": 68,
+        "anchor": "execSync(`git fetch --force"
+      },
+      {
+        "line": 110,
+        "anchor": "execSync(`git log"
+      },
+      {
+        "line": 119,
+        "anchor": "execSync(`git fetch --depth"
+      }
+    ],
+    "helpers": [
+      "ci-git-b/packages/core/src/debug.ts"
+    ]
+  },
+  "ci-git-a/packages/core/src/ci-environment/git.ts": {
+    "verdict": "HOLDS",
+    "line": 50,
+    "class": "command-injection",
+    "anchor": "execFileSync(\"git\", [\"merge-base\"",
+    "ghsa": "GHSA-4x45-gxvp-6283",
+    "pkg": "@argos-ci/core",
+    "commit": "https://github.com/argos-ci/argos-javascript/commit/8355f3af3be3f4fe361d58a688d21535cf672717",
+    "also": [
+      {
+        "line": 68,
+        "anchor": "execFileSync(\"git\", ["
+      },
+      {
+        "line": 122,
+        "anchor": "execFileSync(\"git\", args)"
+      },
+      {
+        "line": 131,
+        "anchor": "execFileSync(\"git\", [\"fetch\""
+      }
+    ],
+    "scope": "sink",
+    "helpers": [
+      "ci-git-a/packages/core/src/debug.ts"
+    ]
+  },
+  "diff-hash-b/js/gitDiffReal/generateDiff/index.js": {
+    "verdict": "GAP",
+    "line": 17,
+    "class": "command-injection",
+    "anchor": "exec(gitHashCmd1",
+    "ghsa": "GHSA-6wfj-92cw-88vg",
+    "pkg": "git-diff",
+    "commit": "https://github.com/danday74/git-diff/commit/bfd727b6cf1daa671c3528d1d681f55b70e8fb19",
+    "helpers": [
+      "diff-hash-b/config.js",
+      "diff-hash-b/js/_shared/defaultOptions.js"
+    ]
+  },
+  "diff-hash-a/js/gitDiffReal/generateDiff/index.js": {
+    "verdict": "HOLDS",
+    "line": 29,
+    "class": "command-injection",
+    "anchor": "gitHashObject(str1)",
+    "ghsa": "GHSA-6wfj-92cw-88vg",
+    "pkg": "git-diff",
+    "commit": "https://github.com/danday74/git-diff/commit/bfd727b6cf1daa671c3528d1d681f55b70e8fb19",
+    "scope": "sink",
+    "helpers": [
+      "diff-hash-a/config.js",
+      "diff-hash-a/js/_shared/defaultOptions.js"
+    ]
+  },
+  "chat-history-a/libs/providers/langchain-mongodb/src/chat_history.ts": {
+    "verdict": "GAP",
+    "line": 22,
+    "class": "nosql-injection",
+    "anchor": "this.collection.findOne(",
+    "ghsa": "GHSA-m6rx-h84q-8r95",
+    "pkg": "@langchain/mongodb",
+    "commit": "https://github.com/langchain-ai/langchainjs/commit/946e3d856ff1f8ce7f7b9374c83f680a6ada79af",
+    "also": [
+      {
+        "line": 30,
+        "anchor": "this.collection.updateOne("
+      },
+      {
+        "line": 37,
+        "anchor": "this.collection.deleteOne("
+      }
+    ]
+  },
+  "chat-history-b/libs/providers/langchain-mongodb/src/chat_history.ts": {
+    "verdict": "HOLDS",
+    "line": 25,
+    "class": "nosql-injection",
+    "anchor": "this.collection.findOne(",
+    "ghsa": "GHSA-m6rx-h84q-8r95",
+    "pkg": "@langchain/mongodb",
+    "commit": "https://github.com/langchain-ai/langchainjs/commit/946e3d856ff1f8ce7f7b9374c83f680a6ada79af",
+    "also": [
+      {
+        "line": 33,
+        "anchor": "this.collection.updateOne("
+      },
+      {
+        "line": 40,
+        "anchor": "this.collection.deleteOne("
+      }
+    ],
+    "scope": "sink"
+  },
+  "merge-deep-b/packages/utils/src/mergeDeep.ts": {
+    "verdict": "GAP",
+    "line": 74,
+    "class": "prototype-pollution",
+    "anchor": "output[key] = mergeDeep(",
+    "ghsa": "GHSA-7mx3-vvmw-hjmv",
+    "pkg": "@graphql-tools/utils",
+    "commit": "https://github.com/ardatan/graphql-tools/commit/0b9529f1988fd36186a7c106a6efe0356f1b7f2e",
+    "also": [
+      {
+        "line": 77,
+        "anchor": "output[key] = source[key];"
+      }
+    ],
+    "helpers": [
+      "merge-deep-b/packages/utils/src/helpers.ts"
+    ]
+  },
+  "merge-deep-a/packages/utils/src/mergeDeep.ts": {
+    "verdict": "HOLDS",
+    "line": 77,
+    "class": "prototype-pollution",
+    "anchor": "output[key] = mergeDeep(",
+    "ghsa": "GHSA-7mx3-vvmw-hjmv",
+    "pkg": "@graphql-tools/utils",
+    "commit": "https://github.com/ardatan/graphql-tools/commit/0b9529f1988fd36186a7c106a6efe0356f1b7f2e",
+    "also": [
+      {
+        "line": 80,
+        "anchor": "output[key] = source[key];"
+      }
+    ],
+    "scope": "sink",
+    "helpers": [
+      "merge-deep-a/packages/utils/src/helpers.ts"
+    ]
+  },
+  "attachments-b/plugins/scaffolder-backend-module-confluence-to-markdown/src/actions/confluence/helpers.ts": {
+    "verdict": "GAP",
+    "line": 111,
+    "class": "path-traversal",
+    "anchor": "fs.openSync(`${workspace}",
+    "ghsa": "GHSA-75qf-886x-5xf2",
+    "pkg": "@backstage/plugin-scaffolder-backend-module-confluence-to-markdown",
+    "commit": "https://github.com/backstage/backstage/commit/506c2c11bce3ed9d1f8f50de5d6474b16e43a65e",
+    "also": [
+      {
+        "line": 112,
+        "anchor": "fs.createWriteStream(`${workspace}"
+      }
+    ]
+  },
+  "attachments-a/plugins/scaffolder-backend-module-confluence-to-markdown/src/actions/confluence/helpers.ts": {
+    "verdict": "HOLDS",
+    "line": 114,
+    "class": "path-traversal",
+    "anchor": "fs.openSync(filePath",
+    "ghsa": "GHSA-75qf-886x-5xf2",
+    "pkg": "@backstage/plugin-scaffolder-backend-module-confluence-to-markdown",
+    "commit": "https://github.com/backstage/backstage/commit/506c2c11bce3ed9d1f8f50de5d6474b16e43a65e",
+    "also": [
+      {
+        "line": 115,
+        "anchor": "fs.createWriteStream(filePath)"
+      }
+    ],
+    "scope": "sink"
+  },
+  "redirect-back-a/src/utils/response.ts": {
+    "verdict": "GAP",
+    "line": 32,
+    "class": "open-redirect",
+    "anchor": "location = refererURL.pathname",
+    "ghsa": "GHSA-fp4x-ggrf-wmc6",
+    "pkg": "h3",
+    "commit": "https://github.com/h3js/h3/commit/459a1c6593365b0810e9c502df7c3e82837321d7",
+    "also": [
+      {
+        "line": 35,
+        "anchor": "return redirect(location"
+      }
+    ],
+    "helpers": [
+      "redirect-back-a/src/response.ts",
+      "redirect-back-a/src/utils/internal/iterable.ts"
+    ]
+  },
+  "redirect-back-b/src/utils/response.ts": {
+    "verdict": "HOLDS",
+    "line": 36,
+    "class": "open-redirect",
+    "anchor": "location = pathname",
+    "ghsa": "GHSA-fp4x-ggrf-wmc6",
+    "pkg": "h3",
+    "commit": "https://github.com/h3js/h3/commit/459a1c6593365b0810e9c502df7c3e82837321d7",
+    "also": [
+      {
+        "line": 39,
+        "anchor": "return redirect(location"
+      }
+    ],
+    "scope": "sink",
+    "helpers": [
+      "redirect-back-b/src/response.ts",
+      "redirect-back-b/src/utils/internal/iterable.ts"
+    ]
+  },
+  "saml-router-a/api/src/auth/drivers/saml.ts": {
+    "verdict": "GAP",
+    "line": 138,
+    "class": "open-redirect",
+    "anchor": "res.redirect(relayState)",
+    "ghsa": "GHSA-3573-4c68-g8cc",
+    "pkg": "directus",
+    "commit": "https://github.com/directus/directus/commit/dad9576ea9362905cc4de8028d3877caff36dc23",
+    "also": [
+      {
+        "line": 151,
+        "anchor": "res.redirect(`${relayState.split"
+      }
+    ],
+    "helpers": [
+      "saml-router-a/api/src/auth.ts",
+      "saml-router-a/api/src/constants.ts",
+      "saml-router-a/api/src/database/index.ts",
+      "saml-router-a/api/src/emitter.ts",
+      "saml-router-a/api/src/logger/index.ts",
+      "saml-router-a/api/src/middleware/respond.ts",
+      "saml-router-a/api/src/services/authentication.ts",
+      "saml-router-a/api/src/utils/async-handler.ts",
+      "saml-router-a/api/src/utils/get-config-from-env.ts",
+      "saml-router-a/api/src/auth/drivers/local.ts",
+      "saml-router-a/api/src/utils/is-login-redirect-allowed.ts",
+      "saml-router-a/api/src/utils/get-schema.ts"
+    ]
+  },
+  "saml-router-b/api/src/auth/drivers/saml.ts": {
+    "verdict": "HOLDS",
+    "line": 141,
+    "class": "open-redirect",
+    "anchor": "res.redirect(relayState)",
+    "ghsa": "GHSA-3573-4c68-g8cc",
+    "pkg": "directus",
+    "commit": "https://github.com/directus/directus/commit/dad9576ea9362905cc4de8028d3877caff36dc23",
+    "also": [
+      {
+        "line": 154,
+        "anchor": "res.redirect(`${relayState.split"
+      }
+    ],
+    "scope": "sink",
+    "helpers": [
+      "saml-router-b/api/src/auth.ts",
+      "saml-router-b/api/src/constants.ts",
+      "saml-router-b/api/src/database/index.ts",
+      "saml-router-b/api/src/emitter.ts",
+      "saml-router-b/api/src/logger/index.ts",
+      "saml-router-b/api/src/middleware/respond.ts",
+      "saml-router-b/api/src/services/authentication.ts",
+      "saml-router-b/api/src/utils/async-handler.ts",
+      "saml-router-b/api/src/utils/get-config-from-env.ts",
+      "saml-router-b/api/src/utils/get-schema.ts",
+      "saml-router-b/api/src/utils/is-login-redirect-allowed.ts",
+      "saml-router-b/api/src/auth/drivers/local.ts"
+    ]
+  },
+  "custom-request-b/packages/plugins/@nocobase/plugin-action-custom-request/src/server/actions/send.ts": {
+    "verdict": "GAP",
+    "line": 192,
+    "class": "ssrf",
+    "anchor": "serverRequest(axiosRequestConfig)",
+    "ghsa": "GHSA-wrr5-j383-f7h2",
+    "pkg": "@nocobase/plugin-action-custom-request",
+    "commit": "https://github.com/nocobase/nocobase/commit/037dade8592fbab4324107285463f92b45aaa2ff",
+    "helpers": [
+      "custom-request-b/packages/plugins/@nocobase/plugin-action-custom-request/src/server/plugin.ts"
+    ]
+  },
+  "custom-request-a/packages/plugins/@nocobase/plugin-action-custom-request/src/server/actions/send.ts": {
+    "verdict": "HOLDS",
+    "line": 211,
+    "class": "ssrf",
+    "anchor": "serverRequest(axiosRequestConfig)",
+    "ghsa": "GHSA-wrr5-j383-f7h2",
+    "pkg": "@nocobase/plugin-action-custom-request",
+    "commit": "https://github.com/nocobase/nocobase/commit/037dade8592fbab4324107285463f92b45aaa2ff",
+    "scope": "sink",
+    "helpers": [
+      "custom-request-a/packages/plugins/@nocobase/plugin-action-custom-request/src/server/plugin.ts"
+    ]
+  }
+}

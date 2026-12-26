@@ -1,0 +1,53 @@
+- title: "IDOR exposing other users' records via sequential id"
+  vuln_type: "IDOR"
+  summary: An object endpoint returns records for any id without checking ownership; changing a numeric id returns another user's data such as invoices, orders, or messages.
+- title: "SQL injection in a search or login parameter"
+  vuln_type: "SQL Injection"
+  summary: A parameter is concatenated into a SQL query without parameterization, allowing boolean, error, or time-based injection to read or alter the database.
+- title: "Reflected XSS via unsanitized query parameter"
+  vuln_type: "Reflected XSS"
+  summary: A request parameter is echoed into the HTML response without encoding, so a crafted link executes attacker JavaScript in the victim's browser.
+- title: "Stored XSS in a profile or comment field"
+  vuln_type: "Stored XSS"
+  summary: User input saved to the database is rendered without encoding, executing for every user who views the page.
+- title: "SSRF via server-side URL fetch parameter"
+  vuln_type: "SSRF"
+  summary: A feature that fetches a user-supplied URL can be pointed at internal services or cloud metadata endpoints to reach internal resources.
+- title: "CSRF on a state-changing action with no token"
+  vuln_type: "CSRF"
+  summary: A sensitive action accepts cross-site requests without an anti-CSRF token, letting an attacker force it via a crafted page.
+- title: "Authentication bypass or account takeover via JWT or reset flow"
+  vuln_type: "Authentication"
+  summary: Weak token validation or guessable reset tokens let an attacker take over accounts, e.g. accepting alg=none JWTs or reusing reset links.
+- title: "Path traversal / LFI reading local files"
+  vuln_type: "LFI"
+  summary: A filename or path parameter accepts directory-traversal sequences, letting an attacker read arbitrary local files such as /etc/passwd.
+- title: "Remote code execution via unrestricted file upload"
+  vuln_type: "RCE"
+  summary: An upload feature accepts executable file types or is served from an executable path, allowing a web shell and remote code execution.
+- title: "Open redirect via unvalidated redirect parameter"
+  vuln_type: "Open Redirect"
+  summary: A redirect parameter accepts arbitrary external URLs, enabling phishing or, chained with OAuth, token theft.
+- title: "XXE in an XML upload or API endpoint"
+  vuln_type: "XXE"
+  summary: An XML parser processes external entities, allowing local file read or SSRF via a crafted XML document.
+- title: "Missing rate limiting enabling OTP or password brute force"
+  vuln_type: "Rate Limiting"
+  summary: An authentication or OTP endpoint has no rate limit or lockout, allowing brute-force of codes or credentials.
+- title: "Subdomain takeover via dangling DNS record"
+  vuln_type: "Subdomain Takeover"
+  summary: A CNAME points to a deprovisioned third-party service, letting an attacker claim it and serve content on the org's subdomain.
+- title: "Business logic flaw: price or quantity manipulation at checkout"
+  vuln_type: "Business Logic"
+  summary: Client-controlled price or quantity values are trusted server-side, letting an attacker buy items for less or bypass limits.
+- title: "Sensitive data exposure via over-permissive API response"
+  vuln_type: "Information Disclosure"
+  summary: An API returns more fields than the UI needs, leaking internal identifiers, emails, tokens, or other users' data.
+- program: "mozilla"
+  title: "Unauthenticated RCE in Taskcluster web-server via GraphQL filter (sift $where)"
+  vuln_type: "RCE"
+  summary: The GraphQL /graphql filter argument is passed to the sift library, whose $where compiles a string into a function via new Function, giving unauthenticated remote code execution and environment/secret disclosure.
+- program: "portswigger"
+  title: "Path traversal via file input metadata in Burp Scanner"
+  vuln_type: "Path Traversal"
+  summary: Burp's crawler uses attacker-controlled file input filename metadata as a local filesystem path, letting a website write arbitrary text files (e.g. a .bat in the Windows Startup folder) leading to delayed code execution.

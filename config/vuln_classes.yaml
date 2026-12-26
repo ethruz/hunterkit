@@ -1,0 +1,129 @@
+# Ground truth per vulnerability class, so the model stops GUESSING references
+# and CVSS. Matched against a finding's `vuln_type` by key or alias (case-insensitive,
+# substring-tolerant). Add your own classes freely — this is just a starting set.
+#
+# Fields:
+#   aliases    : other names the vuln goes by (for matching)
+#   owasp      : OWASP Top 10 2021 category (id — name)
+#   cwe        : primary CWE (id — name)
+#   cvss_hint  : a REASONABLE STARTING CVSS v3.1 vector (the hunter still verifies)
+#   note       : one-line reminder about scoring/scope nuance
+
+idor:
+  aliases: [insecure direct object reference, bola, broken object level authorization, object reference]
+  owasp: "A01:2021 — Broken Access Control"
+  cwe: "CWE-639 — Authorization Bypass Through User-Controlled Key"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N"
+  note: "Scope is usually Unchanged (S:U). Raise I:/A: only if write/delete is proven."
+
+broken_access_control:
+  aliases: [access control, authorization bypass, privilege escalation, forced browsing, missing authz]
+  owasp: "A01:2021 — Broken Access Control"
+  cwe: "CWE-284 — Improper Access Control"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N"
+  note: "Pick C/I/A by what the accessed function actually does."
+
+sqli:
+  aliases: [sql injection, sqli, blind sql injection, error-based sql]
+  owasp: "A03:2021 — Injection"
+  cwe: "CWE-89 — SQL Injection"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+  note: "Often critical. Lower if it's read-only/blind with limited reach."
+
+xss_reflected:
+  aliases: [reflected xss, reflected cross-site scripting, non-persistent xss]
+  owasp: "A03:2021 — Injection"
+  cwe: "CWE-79 — Cross-site Scripting"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N"
+  note: "Needs user interaction (UI:R). Scope Changed (S:C) is typical for XSS."
+
+xss_stored:
+  aliases: [stored xss, persistent xss, stored cross-site scripting]
+  owasp: "A03:2021 — Injection"
+  cwe: "CWE-79 — Cross-site Scripting"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N"
+  note: "Higher than reflected; may need no interaction if it fires for any viewer."
+
+ssrf:
+  aliases: [server-side request forgery, ssrf]
+  owasp: "A10:2021 — Server-Side Request Forgery (SSRF)"
+  cwe: "CWE-918 — Server-Side Request Forgery"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:N"
+  note: "Impact hinges on what internal targets are reachable — prove it."
+
+csrf:
+  aliases: [cross-site request forgery, csrf, xsrf]
+  owasp: "A01:2021 — Broken Access Control"
+  cwe: "CWE-352 — Cross-Site Request Forgery"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:H/A:N"
+  note: "Impact = the state-changing action it forces. UI:R (victim must act)."
+
+auth:
+  aliases: [authentication bypass, broken authentication, auth bypass, session fixation, weak session, account takeover, ato, credential stuffing]
+  owasp: "A07:2021 — Identification and Authentication Failures"
+  cwe: "CWE-287 — Improper Authentication"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+  note: "Full account takeover trends critical; scope to what the bypass grants."
+
+rce:
+  aliases: [remote code execution, command injection, os command injection, code execution]
+  owasp: "A03:2021 — Injection"
+  cwe: "CWE-77 — Command Injection"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+  note: "Usually critical. Adjust PR if auth is required."
+
+path_traversal:
+  aliases: [path traversal, directory traversal, lfi, local file inclusion, arbitrary file read]
+  owasp: "A01:2021 — Broken Access Control"
+  cwe: "CWE-22 — Improper Limitation of a Pathname to a Restricted Directory"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+  note: "C:H if sensitive files are readable; add I/A only if writable/executable."
+
+xxe:
+  aliases: [xml external entity, xxe]
+  owasp: "A05:2021 — Security Misconfiguration"
+  cwe: "CWE-611 — Improper Restriction of XML External Entity Reference"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:L"
+  note: "Often chains into SSRF/file read — score the proven chain."
+
+open_redirect:
+  aliases: [open redirect, unvalidated redirect, url redirection]
+  owasp: "A01:2021 — Broken Access Control"
+  cwe: "CWE-601 — URL Redirection to Untrusted Site"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:N/A:N"
+  note: "Usually low on its own; higher when it enables token theft/OAuth abuse."
+
+deserialization:
+  aliases: [insecure deserialization, object injection, deserialization]
+  owasp: "A08:2021 — Software and Data Integrity Failures"
+  cwe: "CWE-502 — Deserialization of Untrusted Data"
+  cvss_hint: "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+  note: "Score the demonstrated outcome (often RCE)."
+
+info_disclosure:
+  aliases: [information disclosure, sensitive data exposure, data leak, verbose error]
+  owasp: "A01:2021 — Broken Access Control"
+  cwe: "CWE-200 — Exposure of Sensitive Information to an Unauthorized Actor"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+  note: "Raise C by data sensitivity; secrets/PII push it up."
+
+rate_limit:
+  aliases: [rate limiting, no rate limit, brute force, missing rate limit]
+  owasp: "A07:2021 — Identification and Authentication Failures"
+  cwe: "CWE-307 — Improper Restriction of Excessive Authentication Attempts"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+  note: "Often low/info alone; impact depends on what it enables (e.g. OTP brute)."
+
+business_logic:
+  aliases: [business logic, logic flaw, race condition, price manipulation]
+  owasp: "A04:2021 — Insecure Design"
+  cwe: "CWE-840 — Business Logic Errors"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N"
+  note: "Highly case-specific — score the concrete abuse you proved."
+
+subdomain_takeover:
+  aliases: [subdomain takeover, dangling dns, dangling cname]
+  owasp: "A05:2021 — Security Misconfiguration"
+  cwe: "CWE-1327 — Binding to an Unrestricted IP Address"
+  cvss_hint: "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N"
+  note: "Score by what the claimed subdomain enables (phishing, cookie theft)."

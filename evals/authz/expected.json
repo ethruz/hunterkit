@@ -1,0 +1,309 @@
+{
+  "_comment": "Real authorization advisories (2024-2026), across Python, JS/TS, Ruby, Go and PHP. For each: the file at the parent of the fix commit (GAP) and at the fix commit (HOLDS), every comment and docstring removed so neither version carries hints. Built to measure /authz (and usable with eval-reviewer --set authz). line/anchor = the operation the fix protects (the read, write or delete that must be guarded); also = other lines the same fix protects. HOLDS files add check = the guard line(s) a correct answer cites. class: ownership (the resource must belong to the caller), tenant (the org/tenant id comes from the client), policy (a setting or approval state is not enforced), order (a side effect runs before the check). scope: sink on HOLDS — nobody has verified the rest of these real files, so a GAP elsewhere is an 'other finding' to check by hand, not a false alarm. advisory/pkg/commit are provenance only and never sent to the model. commit is the change that adds the check (verified by diff); for LibreChat OSV lists efbc088, the file-level check is 8be0047; for Kimai rates it is the 2.57.0 release commit.",
+  "file-access-a/backend/open_webui/utils/access_control/files.py": {
+    "verdict": "GAP",
+    "line": 55,
+    "anchor": "get_shared_chats_by_file_id(file_id",
+    "class": "ownership",
+    "advisory": "GHSA-26g9-27vm-x3q8",
+    "pkg": "open-webui",
+    "commit": "https://github.com/open-webui/open-webui/commit/2e52ad8ff2f8d9ed9f38f76e9bc19c8f92d91fc3"
+  },
+  "file-access-b/backend/open_webui/utils/access_control/files.py": {
+    "verdict": "HOLDS",
+    "line": 55,
+    "anchor": "get_shared_chat_ids_by_file_id(file_id",
+    "class": "ownership",
+    "advisory": "GHSA-26g9-27vm-x3q8",
+    "pkg": "open-webui",
+    "commit": "https://github.com/open-webui/open-webui/commit/2e52ad8ff2f8d9ed9f38f76e9bc19c8f92d91fc3",
+    "scope": "sink",
+    "check": {
+      "line": 57,
+      "anchor": "get_accessible_resource_ids("
+    }
+  },
+  "channel-messages-a/backend/open_webui/routers/channels.py": {
+    "verdict": "GAP",
+    "line": 1417,
+    "anchor": "update_message_by_id(message_id",
+    "class": "ownership",
+    "advisory": "GHSA-mj5r-jf49-m3w7",
+    "pkg": "open-webui",
+    "commit": "https://github.com/open-webui/open-webui/commit/c609ec41154fa092fa0af80d9d365de06b666286",
+    "also": [
+      {
+        "line": 1638,
+        "anchor": "delete_message_by_id(message_id"
+      }
+    ]
+  },
+  "channel-messages-b/backend/open_webui/routers/channels.py": {
+    "verdict": "HOLDS",
+    "line": 1417,
+    "anchor": "update_message_by_id(message_id",
+    "class": "ownership",
+    "advisory": "GHSA-mj5r-jf49-m3w7",
+    "pkg": "open-webui",
+    "commit": "https://github.com/open-webui/open-webui/commit/c609ec41154fa092fa0af80d9d365de06b666286",
+    "also": [
+      {
+        "line": 1636,
+        "anchor": "delete_message_by_id(message_id"
+      }
+    ],
+    "scope": "sink",
+    "check": {
+      "line": 1413,
+      "anchor": "message.user_id != user.id",
+      "also": [
+        {
+          "line": 1632,
+          "anchor": "message.user_id != user.id"
+        }
+      ]
+    }
+  },
+  "chat-delete-a/backend/open_webui/routers/chats.py": {
+    "verdict": "GAP",
+    "line": 1365,
+    "anchor": "stop_item_tasks(request.app.state.redis, id)",
+    "class": "order",
+    "advisory": "GHSA-3vf6-64vr-3g56",
+    "pkg": "open-webui",
+    "commit": "https://github.com/open-webui/open-webui/commit/4f93c3e36c1734342a32c312bdb0516c66d8e93c"
+  },
+  "chat-delete-b/backend/open_webui/routers/chats.py": {
+    "verdict": "HOLDS",
+    "line": 1381,
+    "anchor": "stop_item_tasks(request.app.state.redis, id)",
+    "class": "order",
+    "advisory": "GHSA-3vf6-64vr-3g56",
+    "pkg": "open-webui",
+    "commit": "https://github.com/open-webui/open-webui/commit/4f93c3e36c1734342a32c312bdb0516c66d8e93c",
+    "scope": "sink",
+    "check": {
+      "line": 1373,
+      "anchor": "get_chat_by_id_and_user_id(id, user.id"
+    }
+  },
+  "stream-a/api/server/routes/agents/index.js": {
+    "verdict": "GAP",
+    "line": 41,
+    "anchor": "GenerationJobManager.subscribe(streamId",
+    "class": "ownership",
+    "advisory": "GHSA-f6rf-vm44-wh5g",
+    "pkg": "librechat",
+    "commit": "https://github.com/danny-avila/LibreChat/commit/8be0047a80cf41070f14b4cc263dc580caf09a8c"
+  },
+  "stream-b/api/server/routes/agents/index.js": {
+    "verdict": "HOLDS",
+    "line": 44,
+    "anchor": "GenerationJobManager.subscribe(streamId",
+    "class": "ownership",
+    "advisory": "GHSA-f6rf-vm44-wh5g",
+    "pkg": "librechat",
+    "commit": "https://github.com/danny-avila/LibreChat/commit/8be0047a80cf41070f14b4cc263dc580caf09a8c",
+    "scope": "sink",
+    "check": {
+      "line": 24,
+      "anchor": "job.metadata.userId !== req.user.id"
+    }
+  },
+  "project-invites-a/web/src/features/rbac/server/allInvitesRoutes.ts": {
+    "verdict": "GAP",
+    "line": 92,
+    "anchor": "getInvites(ctx.prisma, input, orgAccess)",
+    "class": "tenant",
+    "advisory": "GHSA-94hf-6gqq-pj69",
+    "pkg": "langfuse",
+    "commit": "https://github.com/langfuse/langfuse/commit/6c2529049a4c962928c435984c81a547a497e3e5",
+    "also": [
+      {
+        "line": 78,
+        "anchor": "organizationId: input.orgId"
+      }
+    ]
+  },
+  "project-invites-b/web/src/features/rbac/server/allInvitesRoutes.ts": {
+    "verdict": "HOLDS",
+    "line": 96,
+    "anchor": "getInvites(ctx.prisma, {",
+    "class": "tenant",
+    "advisory": "GHSA-94hf-6gqq-pj69",
+    "pkg": "langfuse",
+    "commit": "https://github.com/langfuse/langfuse/commit/6c2529049a4c962928c435984c81a547a497e3e5",
+    "scope": "sink",
+    "check": {
+      "line": 79,
+      "anchor": "const orgId = ctx.session.orgId",
+      "also": [
+        {
+          "line": 82,
+          "anchor": "organizationId: orgId,"
+        },
+        {
+          "line": 96,
+          "anchor": "getInvites(ctx.prisma, {"
+        }
+      ]
+    }
+  },
+  "team-invites-a/apps/web/modules/organization/settings/teams/actions.ts": {
+    "verdict": "GAP",
+    "line": 40,
+    "anchor": "deleteInvite(parsedInput.inviteId)",
+    "class": "tenant",
+    "advisory": "CVE-2026-110620",
+    "pkg": "formbricks",
+    "commit": "https://github.com/formbricks/formbricks/commit/c7faa29437ea706eae411958b260bb5ad5c60e4f",
+    "also": [
+      {
+        "line": 29,
+        "anchor": "organizationId: parsedInput.organizationId"
+      }
+    ]
+  },
+  "team-invites-b/apps/web/modules/organization/settings/teams/actions.ts": {
+    "verdict": "HOLDS",
+    "line": 40,
+    "anchor": "deleteInvite(parsedInput.inviteId)",
+    "class": "tenant",
+    "advisory": "CVE-2026-110620",
+    "pkg": "formbricks",
+    "commit": "https://github.com/formbricks/formbricks/commit/c7faa29437ea706eae411958b260bb5ad5c60e4f",
+    "scope": "sink",
+    "check": {
+      "line": 26,
+      "anchor": "getOrganizationIdFromInviteId(parsedInput.inviteId)"
+    }
+  },
+  "provider-api-a/app/controllers/api/fasp/base_controller.rb": {
+    "verdict": "GAP",
+    "line": 50,
+    "anchor": "Fasp::Provider.find(keyid)",
+    "class": "policy",
+    "advisory": "GHSA-qgmm-vr4c-ggjg",
+    "pkg": "mastodon",
+    "commit": "https://github.com/mastodon/mastodon/commit/6ba6285a73c3a8b281123814d45f534e3bcebb96"
+  },
+  "provider-api-b/app/controllers/api/fasp/base_controller.rb": {
+    "verdict": "HOLDS",
+    "line": 50,
+    "anchor": "Fasp::Provider.confirmed.find(keyid)",
+    "class": "policy",
+    "advisory": "GHSA-qgmm-vr4c-ggjg",
+    "pkg": "mastodon",
+    "commit": "https://github.com/mastodon/mastodon/commit/6ba6285a73c3a8b281123814d45f534e3bcebb96",
+    "scope": "sink",
+    "check": {
+      "line": 50,
+      "anchor": "Fasp::Provider.confirmed"
+    }
+  },
+  "register-a/internal/api/ui/login/register_handler.go": {
+    "verdict": "GAP",
+    "line": 72,
+    "anchor": "runPreCreationActions(authRequest",
+    "class": "policy",
+    "advisory": "GHSA-3rmw-76m6-4gjc",
+    "pkg": "zitadel",
+    "commit": "https://github.com/zitadel/zitadel/commit/514bf7e281e5768523458b791d079cf4c41eabd7",
+    "also": [
+      {
+        "line": 50,
+        "anchor": "l.renderRegister(w, r, authRequest, data, nil)"
+      }
+    ]
+  },
+  "register-b/internal/api/ui/login/register_handler.go": {
+    "verdict": "HOLDS",
+    "line": 100,
+    "anchor": "runPreCreationActions(authRequest",
+    "class": "policy",
+    "advisory": "GHSA-3rmw-76m6-4gjc",
+    "pkg": "zitadel",
+    "commit": "https://github.com/zitadel/zitadel/commit/514bf7e281e5768523458b791d079cf4c41eabd7",
+    "also": [
+      {
+        "line": 62,
+        "anchor": "l.renderRegister(w, r, authRequest, data, nil)"
+      }
+    ],
+    "scope": "sink",
+    "check": {
+      "line": 90,
+      "anchor": "checkRegistrationAllowed(r, resourceOwner",
+      "also": [
+        {
+          "line": 58,
+          "anchor": "checkRegistrationAllowed(r, determineResourceOwner"
+        }
+      ]
+    }
+  },
+  "invoice-api-a/src/API/InvoiceController.php": {
+    "verdict": "GAP",
+    "line": 68,
+    "anchor": "$query->addCustomer($customer)",
+    "class": "ownership",
+    "advisory": "GHSA-v33r-r6h2-8wr7",
+    "pkg": "kimai",
+    "commit": "https://github.com/kimai/kimai/commit/a0601c8cb28fed1cca19051a8272425069ab758f",
+    "also": [
+      {
+        "line": 81,
+        "anchor": "public function getAction(Invoice $invoice)"
+      }
+    ]
+  },
+  "invoice-api-b/src/API/InvoiceController.php": {
+    "verdict": "HOLDS",
+    "line": 72,
+    "anchor": "$query->addCustomer($customer)",
+    "class": "ownership",
+    "advisory": "GHSA-v33r-r6h2-8wr7",
+    "pkg": "kimai",
+    "commit": "https://github.com/kimai/kimai/commit/a0601c8cb28fed1cca19051a8272425069ab758f",
+    "also": [
+      {
+        "line": 86,
+        "anchor": "public function getAction(Invoice $invoice)"
+      }
+    ],
+    "scope": "sink",
+    "check": {
+      "line": 69,
+      "anchor": "isGranted('access', $customer)",
+      "also": [
+        {
+          "line": 83,
+          "anchor": "subject.getCustomer()"
+        }
+      ]
+    }
+  },
+  "activity-rates-a/src/Controller/ActivityController.php": {
+    "verdict": "GAP",
+    "line": 182,
+    "anchor": "return $this->rateFormAction($activity, $rate,",
+    "class": "ownership",
+    "advisory": "GHSA-2xgg-2x8h-8xw4",
+    "pkg": "kimai",
+    "commit": "https://github.com/kimai/kimai/commit/976d38e8a4485a1c923ee7b5841849e91a06e849"
+  },
+  "activity-rates-b/src/Controller/ActivityController.php": {
+    "verdict": "HOLDS",
+    "line": 186,
+    "anchor": "return $this->rateFormAction($activity, $rate,",
+    "class": "ownership",
+    "advisory": "GHSA-2xgg-2x8h-8xw4",
+    "pkg": "kimai",
+    "commit": "https://github.com/kimai/kimai/commit/976d38e8a4485a1c923ee7b5841849e91a06e849",
+    "scope": "sink",
+    "check": {
+      "line": 182,
+      "anchor": "$rate->getActivity() !== $activity"
+    }
+  }
+}

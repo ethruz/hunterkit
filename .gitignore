@@ -1,0 +1,21 @@
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+.hunterkit/
+findings/
+dist/
+programs/
+!.env.example
+
+# Your own past reports stay on your machine
+corpus/my_reports/*
+!corpus/my_reports/README.md
+
+# Downloaded by `npm run fetch-evals` — other projects' code, never committed
+evals/cve/*/
+evals/authz/*/

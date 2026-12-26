@@ -1,0 +1,35 @@
+# Example finding. Replace with your own real, in-scope findings.
+# Rough notes are fine -- gaps become [TODO] in the draft, they are NOT invented.
+
+program: "Acme Public Bug Bounty (example)"
+asset: "https://api.example-acme.test/v1/invoices/{id}"
+vuln_type: "IDOR (Insecure Direct Object Reference)"
+title: "can read other users invoices by changing id"
+
+summary: >
+  The invoice endpoint returns an invoice for any numeric id without checking
+  that the invoice belongs to the authenticated user. Changing the id in the
+  URL returns another tenant's invoice data.
+
+steps:
+  - "Log in as a normal user (user A) and open your own invoice."
+  - "Note the request to GET /v1/invoices/1042 with your session cookie."
+  - "Change the id to 1041 and replay the request."
+  - "The response returns invoice 1041, which belongs to a different user."
+
+http_request: |
+  GET /v1/invoices/1041 HTTP/1.1
+  Host: api.example-acme.test
+  Cookie: session=<user_A_session>
+
+http_response: |
+  HTTP/1.1 200 OK
+  Content-Type: application/json
+
+  {"invoice_id":1041,"account_id":88,"amount":420.00,"email":"[REDACTED]"}
+
+impact: >
+  Any authenticated user can enumerate invoice ids and read other customers'
+  billing data (amounts, account ids, emails).
+
+notes: "Did not test write/delete. Only confirmed read."

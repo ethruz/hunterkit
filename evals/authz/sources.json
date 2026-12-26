@@ -1,0 +1,82 @@
+{
+  "file-access-a/backend/open_webui/utils/access_control/files.py": {
+    "url": "https://raw.githubusercontent.com/open-webui/open-webui/2e52ad8ff2f8d9ed9f38f76e9bc19c8f92d91fc3^/backend/open_webui/utils/access_control/files.py",
+    "sha256": "a1e0a3b9d83d6b5181ece10449f038fb1a9e19ef157baf4d9ced3538b571b8ec"
+  },
+  "file-access-b/backend/open_webui/utils/access_control/files.py": {
+    "url": "https://raw.githubusercontent.com/open-webui/open-webui/2e52ad8ff2f8d9ed9f38f76e9bc19c8f92d91fc3/backend/open_webui/utils/access_control/files.py",
+    "sha256": "5495148355b4a47b32abac95a60a265f4cc7f253c5034552ae595b2b8c9817c8"
+  },
+  "channel-messages-a/backend/open_webui/routers/channels.py": {
+    "url": "https://raw.githubusercontent.com/open-webui/open-webui/c609ec41154fa092fa0af80d9d365de06b666286^/backend/open_webui/routers/channels.py",
+    "sha256": "d127acddb1ce5339cd4516864579afaca9ce136300d0d577bb2ad1c34f37d955"
+  },
+  "channel-messages-b/backend/open_webui/routers/channels.py": {
+    "url": "https://raw.githubusercontent.com/open-webui/open-webui/c609ec41154fa092fa0af80d9d365de06b666286/backend/open_webui/routers/channels.py",
+    "sha256": "d2bd7df05597094686395b8c378155291dd54efaad53d6a044143a9d565f17c7"
+  },
+  "chat-delete-a/backend/open_webui/routers/chats.py": {
+    "url": "https://raw.githubusercontent.com/open-webui/open-webui/4f93c3e36c1734342a32c312bdb0516c66d8e93c^/backend/open_webui/routers/chats.py",
+    "sha256": "9736506a47a9f2f2f6bd77b777a9324a99158ca2d56bdd2a4deac303a32c3097"
+  },
+  "chat-delete-b/backend/open_webui/routers/chats.py": {
+    "url": "https://raw.githubusercontent.com/open-webui/open-webui/4f93c3e36c1734342a32c312bdb0516c66d8e93c/backend/open_webui/routers/chats.py",
+    "sha256": "8c260fc1a8bf65fb6b2483e1d33dd0d05baff70344493a0bf91e659df022c5d6"
+  },
+  "stream-a/api/server/routes/agents/index.js": {
+    "url": "https://raw.githubusercontent.com/danny-avila/LibreChat/8be0047a80cf41070f14b4cc263dc580caf09a8c^/api/server/routes/agents/index.js",
+    "sha256": "d3a174ed26a625775f08a705503bb8f96cab4d8f287cf8c9e209bf8df9b2e755"
+  },
+  "stream-b/api/server/routes/agents/index.js": {
+    "url": "https://raw.githubusercontent.com/danny-avila/LibreChat/8be0047a80cf41070f14b4cc263dc580caf09a8c/api/server/routes/agents/index.js",
+    "sha256": "737e18cd9cf82e55f2185f306f6c49596c2ce3ab97637ca45b9041c62d792552"
+  },
+  "project-invites-a/web/src/features/rbac/server/allInvitesRoutes.ts": {
+    "url": "https://raw.githubusercontent.com/langfuse/langfuse/6c2529049a4c962928c435984c81a547a497e3e5^/web/src/features/rbac/server/allInvitesRoutes.ts",
+    "sha256": "cce9dbd6020483e9557fa6592a5ee27ad8f46b66df5985a3ce002418e1c97d5a"
+  },
+  "project-invites-b/web/src/features/rbac/server/allInvitesRoutes.ts": {
+    "url": "https://raw.githubusercontent.com/langfuse/langfuse/6c2529049a4c962928c435984c81a547a497e3e5/web/src/features/rbac/server/allInvitesRoutes.ts",
+    "sha256": "99517146fb4cb0cc637e9079f4ecc3abecbfbeb4090bfb92ef8b7e37154f8f42"
+  },
+  "team-invites-a/apps/web/modules/organization/settings/teams/actions.ts": {
+    "url": "https://raw.githubusercontent.com/formbricks/formbricks/c7faa29437ea706eae411958b260bb5ad5c60e4f^/apps/web/modules/organization/settings/teams/actions.ts",
+    "sha256": "5eb2bae8940274f49c2135e934c6dcfae64d079e32b8b7a0c52096cf1c158cfc"
+  },
+  "team-invites-b/apps/web/modules/organization/settings/teams/actions.ts": {
+    "url": "https://raw.githubusercontent.com/formbricks/formbricks/c7faa29437ea706eae411958b260bb5ad5c60e4f/apps/web/modules/organization/settings/teams/actions.ts",
+    "sha256": "8f43232d7ce87dd32a356b0e13fe82b7fe3d6ab0719d8619fc2edcac72e49494"
+  },
+  "provider-api-a/app/controllers/api/fasp/base_controller.rb": {
+    "url": "https://raw.githubusercontent.com/mastodon/mastodon/6ba6285a73c3a8b281123814d45f534e3bcebb96^/app/controllers/api/fasp/base_controller.rb",
+    "sha256": "7b5fc1a1cc9195f6cb26c4a746c74be3d8912def8d5614f876c8069b9e3cd3f8"
+  },
+  "provider-api-b/app/controllers/api/fasp/base_controller.rb": {
+    "url": "https://raw.githubusercontent.com/mastodon/mastodon/6ba6285a73c3a8b281123814d45f534e3bcebb96/app/controllers/api/fasp/base_controller.rb",
+    "sha256": "dc14c09d0115e28d8e56f8a69db277a67ff0a852128f7e456fcbb8495992848e"
+  },
+  "register-a/internal/api/ui/login/register_handler.go": {
+    "url": "https://raw.githubusercontent.com/zitadel/zitadel/514bf7e281e5768523458b791d079cf4c41eabd7^/internal/api/ui/login/register_handler.go",
+    "sha256": "9b515eb3b492f7b2483b8b7c82c9b4bc312cce32b206d8ac6ecb3774419512b9"
+  },
+  "register-b/internal/api/ui/login/register_handler.go": {
+    "url": "https://raw.githubusercontent.com/zitadel/zitadel/514bf7e281e5768523458b791d079cf4c41eabd7/internal/api/ui/login/register_handler.go",
+    "sha256": "8ad31969da5edcdf7abd90fc7cd003a2926512f1317dc7d627d69dcbcb09bd08"
+  },
+  "invoice-api-a/src/API/InvoiceController.php": {
+    "url": "https://raw.githubusercontent.com/kimai/kimai/a0601c8cb28fed1cca19051a8272425069ab758f^/src/API/InvoiceController.php",
+    "sha256": "336da94d30930acd89c462ae24048c33a4714c8c690170d9e34ae3996daee886"
+  },
+  "invoice-api-b/src/API/InvoiceController.php": {
+    "url": "https://raw.githubusercontent.com/kimai/kimai/a0601c8cb28fed1cca19051a8272425069ab758f/src/API/InvoiceController.php",
+    "sha256": "d1e98c773159d1f626f03840723a841cb647641a31d476aed3a4e8858ca323d7"
+  },
+  "activity-rates-a/src/Controller/ActivityController.php": {
+    "url": "https://raw.githubusercontent.com/kimai/kimai/976d38e8a4485a1c923ee7b5841849e91a06e849^/src/Controller/ActivityController.php",
+    "sha256": "fc1d62c0ee5bcf3ff9f0af333dd4a7245baf6a153ff9e180379b2569c4140a55"
+  },
+  "activity-rates-b/src/Controller/ActivityController.php": {
+    "url": "https://raw.githubusercontent.com/kimai/kimai/976d38e8a4485a1c923ee7b5841849e91a06e849/src/Controller/ActivityController.php",
+    "sha256": "f09cf584ca5181369f4b2eb980a3f41c87eb0f38e76935537e63c0c251f0afbf"
+  }
+}
