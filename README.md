@@ -116,9 +116,20 @@ The drafter doesn't fill gaps with guesses: missing details become `[TODO]`. Aft
 - Leads can be wrong in both directions. No output means "nothing flagged", never "safe".
 - `/scan` gives a reading order. A low score doesn't mean a file is fine.
 - Results from `/audit` and `/authz` depend heavily on the model you use.
+- **"A second look agreed" is weak evidence.** The same model checks its own claim, and it usually agrees with itself. In a test on [OWASP NodeGoat](https://github.com/OWASP/NodeGoat) it agreed with all 11 leads from three files; reading the code by hand, two of those were wrong and one was a duplicate.
+- `/audit` sees one file plus short pieces of the code it imports. It can miss a check done in another file, or a project setting such as automatic HTML escaping.
 - Caller tracing and sibling guards read JS/TS only.
 - `/taint` is a pattern search, not real taint analysis.
 - HunterKit doesn't write exploits.
+
+### Before you trust a lead
+
+1. **Where does the value come from?** The request, or the session, the server or a config file?
+2. **What happens to it on the way?** Open the function being called. A cast such as `parseInt`, or a check there, can settle it.
+3. **Do the project's settings already protect it?** Look for template escaping, body parsing and middleware.
+4. **Can you show it?** Reproduce it on your own copy or with your own test accounts, within the program's rules.
+
+Then record what you found: `/finding <id> confirmed <what you saw>` or `/finding <id> rejected <why>`.
 
 ## Development
 
